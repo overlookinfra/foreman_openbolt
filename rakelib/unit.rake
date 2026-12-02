@@ -16,10 +16,21 @@ namespace :test do
     task up: :build do
       Container.compose(UNIT_COMPOSE, 'up', '-d')
 
+      # foreman-tasks checks its minimum Foreman version only when Foreman
+      # boots, so Bundler alone would pick a release that is too new for an
+      # older Foreman. Each entry is the series that foreman-packaging ships
+      # for that Foreman release. Any other version gets the newest release
+      # that the gemspec allows.
+      foreman_tasks_requirement = {
+        '3.17' => '~> 11.0',
+        '3.18' => '~> 11.0',
+        '3.19' => '~> 12.1.0',
+        '5.0' => '~> 13.0',
+      }[ENV['FOREMAN_BRANCH'].delete_suffix('-stable')]
+      plugin_gems = "gem 'foreman_openbolt', path: '/opt/foreman_openbolt'\\n"
+      plugin_gems += "gem 'foreman-tasks', '#{foreman_tasks_requirement}'\\n" if foreman_tasks_requirement
       Container.compose(UNIT_COMPOSE, 'exec', 'test', 'sh', '-c',
-        "printf \"gem 'foreman_openbolt', path: '/opt/foreman_openbolt'\\n" \
-        "gem 'foreman-tasks', '>= 11.0.0', '< 12'\\n\" " \
-        '> /opt/foreman/bundler.d/foreman_openbolt.rb')
+        "printf \"#{plugin_gems}\" > /opt/foreman/bundler.d/foreman_openbolt.rb")
       Container.compose(UNIT_COMPOSE, 'exec', 'test', 'bundle', 'install', '--jobs=4')
       Container.compose(UNIT_COMPOSE, 'exec', '-e', 'VERBOSE=false', 'test', 'bundle', 'exec', 'rake', 'db:prepare')
       Container.compose(UNIT_COMPOSE, 'exec', '-w', '/opt/foreman_openbolt', 'test',
