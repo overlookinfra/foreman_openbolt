@@ -77,6 +77,7 @@ describe('TaskExecution', () => {
   test('returns null and redirects when job_id is missing', () => {
     const { container } = renderWithProviders(null);
     expect(container.innerHTML).toBe('');
+    expect(currentLocation.pathname).toBe(ROUTES.PAGES.LAUNCH_TASK);
   });
 
   test('strips ANSI codes from log output when result is available', async () => {
