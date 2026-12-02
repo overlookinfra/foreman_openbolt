@@ -54,7 +54,7 @@ module Api
           property :default, [String, Integer, TrueClass, FalseClass], required: false,
             desc: N_('Default value, from the smart proxy or a Foreman setting when one is set. ' \
                      'If a Foreman setting is present and this is a sensitive type, the default value ' \
-                     'will read "[Use saved ecrypted default]".')
+                     'will read "[Use saved encrypted default]".')
         end
       end
       def task_options
