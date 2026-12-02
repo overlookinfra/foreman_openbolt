@@ -16,7 +16,9 @@ Gem::Specification.new do |s|
   s.description = 'This plugin adds OpenBolt integration into Foreman, ' \
                   'allowing users to run tasks and plans present in their environment.'
 
-  s.files = Dir['{app,config,db,lib,locale,test,webpack}/**/*'] + ['LICENSE', 'Rakefile', 'README.md', 'package.json']
+  # An acceptance run generates SSH keys in the fixtures, and they stay out of the gem.
+  s.files = Dir['{app,config,db,lib,locale,test,webpack}/**/*'].reject { |path| path.start_with?('test/acceptance/fixtures/keys/') } +
+            ['LICENSE', 'Rakefile', 'README.md', 'package.json']
 
   s.required_ruby_version = '>= 3.0'
 
