@@ -148,6 +148,26 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
       assert_nil @job.result
     end
 
+    test 'records invalid status and completed_at without requesting the result or polling again' do
+      stub_request(:get, "#{@proxy.url}/openbolt/job/#{@job.job_id}/status")
+        .to_return(status: 200, body: { 'status' => 'invalid' }.to_json,
+          headers: { 'Content-Type' => 'application/json' })
+      result_stub = stub_request(:get, "#{@proxy.url}/openbolt/job/#{@job.job_id}/result")
+                    .to_return(status: 200,
+                      body: { 'error' => { 'message' => "Job not found: #{@job.job_id}" } }.to_json,
+                      headers: { 'Content-Type' => 'application/json' })
+
+      action = create_and_plan_action(Actions::ForemanOpenbolt::PollTaskStatus, @job.job_id, @proxy.id)
+      run = run_action(action)
+
+      assert_not_requested(result_stub)
+      @job.reload
+      assert_equal 'invalid', @job.status
+      assert_not_nil @job.completed_at
+      # The run step only ends in success when the action didn't suspend for another poll.
+      assert_equal :success, run.state
+    end
+
     test 'marks exception immediately when proxy response has no status' do
       stub_request(:get, "#{@proxy.url}/openbolt/job/#{@job.job_id}/status")
         .to_return(status: 200, body: { 'unexpected' => 'data' }.to_json,

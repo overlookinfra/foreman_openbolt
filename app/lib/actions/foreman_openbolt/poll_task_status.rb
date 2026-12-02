@@ -102,6 +102,15 @@ module Actions
 
           new_status = status_result['status']
 
+          # The proxy reports 'invalid' for a job it doesn't know and has no
+          # result for such a job, so only the status gets recorded.
+          if new_status == 'invalid'
+            task_job.update!(status: new_status)
+            log("Proxy has no record of OpenBolt job #{job_id}, so its status was recorded as 'invalid'", :error)
+            finish
+            return
+          end
+
           # Fetch the result before updating the completed status. Writing
           # status first would strand the job on a transient result fetch
           # failure, since the next poll would see completed? and finish
