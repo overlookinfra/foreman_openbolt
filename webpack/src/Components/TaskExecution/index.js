@@ -116,7 +116,7 @@ const TaskExecution = () => {
               {__('Re-Run Task')}
             </Button>
           </FlexItem>
-          {failedTargets ? (
+          {failedTargets?.length > 0 ? (
             <FlexItem>
               <Button
                 variant="secondary"
