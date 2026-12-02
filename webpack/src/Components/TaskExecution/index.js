@@ -83,10 +83,7 @@ const TaskExecution = () => {
   return (
     <Stack hasGutter>
       <StackItem>
-        <Flex
-          alignItems={{ default: 'alignItemsCenter' }}
-          justifyContent={{ default: 'justifyContent' }}
-        >
+        <Flex alignItems={{ default: 'alignItemsCenter' }}>
           <FlexItem>
             <Button
               variant="secondary"
