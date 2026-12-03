@@ -4,7 +4,7 @@ services:
   foreman:
     container_name: foreman-openbolt-test
     hostname: foreman.example.com
-    image: ${FOREMAN_IMAGE:-foreman-openbolt:3.18}
+    image: ${FOREMAN_IMAGE:-foreman-openbolt:5.0}
     pull_policy: never
     platform: linux/amd64
     privileged: true

@@ -16,7 +16,7 @@ def latest_foreman_version
     nil
   end
   latest = versions.reject(&:prerelease?).max
-  @latest_foreman_version = latest ? "#{latest.segments[0]}.#{latest.segments[1]}" : '3.18'
+  @latest_foreman_version = latest ? "#{latest.segments[0]}.#{latest.segments[1]}" : '5.0'
 end
 
 # The latest release is looked up only when a task asks for the version and FOREMAN_VERSION is not set.
