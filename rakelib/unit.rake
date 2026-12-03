@@ -3,12 +3,12 @@
 require_relative 'utils/container'
 
 UNIT_COMPOSE = File.join(__dir__, '..', 'test', 'unit', 'docker', 'docker-compose.yml')
-ENV['FOREMAN_BRANCH'] ||= FOREMAN_VERSION == 'develop' ? 'develop' : "#{FOREMAN_VERSION}-stable"
 
 namespace :test do
   namespace :unit do
     desc 'Build the unit test container image'
     task :build do
+      ENV['FOREMAN_BRANCH'] ||= selected_foreman_version == 'develop' ? 'develop' : "#{selected_foreman_version}-stable"
       Container.compose(UNIT_COMPOSE, 'build', '--build-arg', "FOREMAN_BRANCH=#{ENV['FOREMAN_BRANCH']}", 'test')
     end
 

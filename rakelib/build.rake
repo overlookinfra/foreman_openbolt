@@ -98,7 +98,7 @@ namespace :build do
     FileUtils.rm_f(Dir.glob('pkg/rubygem-foreman_openbolt-*.rpm'))
 
     Container.run_once(
-      image: build_rpm_builder_image(FOREMAN_VERSION),
+      image: build_rpm_builder_image(selected_foreman_version),
       cmd: <<~BASH,
         set -e
         # The mounted packaging checkout can be owned by a different uid than
@@ -134,7 +134,7 @@ namespace :build do
         rpmbuild -ba "$SPEC"
         cp ~/rpmbuild/RPMS/noarch/rubygem-foreman_openbolt-*.rpm /build/pkg/
       BASH
-      volumes: { Dir.pwd => '/build', foreman_packaging_path(FOREMAN_VERSION) => '/opt/foreman-packaging' },
+      volumes: { Dir.pwd => '/build', foreman_packaging_path(selected_foreman_version) => '/opt/foreman-packaging' },
       platform: 'linux/amd64'
     )
 
@@ -148,10 +148,10 @@ namespace :build do
     gem_version = GEM_VERSION
     FileUtils.rm_f(Dir.glob('pkg/ruby-foreman-openbolt*.deb'))
 
-    deb_packaging = foreman_packaging_path(FOREMAN_VERSION, branch_prefix: 'deb')
+    deb_packaging = foreman_packaging_path(selected_foreman_version, branch_prefix: 'deb')
 
     Container.run_once(
-      image: build_deb_builder_image(FOREMAN_VERSION),
+      image: build_deb_builder_image(selected_foreman_version),
       cmd: <<~BASH,
         set -e
         export BUNDLE_ALLOW_ROOT=true
