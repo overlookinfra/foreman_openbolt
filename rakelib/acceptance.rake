@@ -220,7 +220,7 @@ namespace :acceptance do
   desc 'Start Foreman containers'
   task start: :build_rpms do
     # FOREMAN_IMAGE is passed to compose
-    ENV['FOREMAN_IMAGE'] = build_foreman_image(FOREMAN_VERSION)
+    ENV['FOREMAN_IMAGE'] = build_foreman_image(selected_foreman_version)
     ENV['SELENIUM_IMAGE'] ||= RUBY_PLATFORM.match?(/arm|aarch64/) ? 'seleniarm/standalone-chromium:latest' : 'selenium/standalone-chrome:latest'
 
     puts "==> Starting containers...".magenta

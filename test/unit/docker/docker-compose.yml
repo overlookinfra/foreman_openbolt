@@ -15,12 +15,12 @@ services:
       retries: 10
 
   test:
-    image: foreman-openbolt-test:${FOREMAN_BRANCH:-3.18-stable}
+    image: foreman-openbolt-test:${FOREMAN_BRANCH:-5.0-stable}
     build:
       context: ../../..
       dockerfile: test/unit/docker/Dockerfile
       args:
-        FOREMAN_BRANCH: ${FOREMAN_BRANCH:-3.18-stable}
+        FOREMAN_BRANCH: ${FOREMAN_BRANCH:-5.0-stable}
     depends_on:
       db:
         condition: service_healthy

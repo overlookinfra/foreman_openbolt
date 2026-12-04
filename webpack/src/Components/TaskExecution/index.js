@@ -83,10 +83,7 @@ const TaskExecution = () => {
   return (
     <Stack hasGutter>
       <StackItem>
-        <Flex
-          alignItems={{ default: 'alignItemsCenter' }}
-          justifyContent={{ default: 'justifyContent' }}
-        >
+        <Flex alignItems={{ default: 'alignItemsCenter' }}>
           <FlexItem>
             <Button
               variant="secondary"
@@ -116,7 +113,7 @@ const TaskExecution = () => {
               {__('Re-Run Task')}
             </Button>
           </FlexItem>
-          {failedTargets ? (
+          {failedTargets?.length > 0 ? (
             <FlexItem>
               <Button
                 variant="secondary"

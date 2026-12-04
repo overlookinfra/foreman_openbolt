@@ -26,7 +26,7 @@ bundle exec rake test:unit:down  # Stop and remove containers
 bundle exec rake test              # Shortcut: up, test, down in one step
 ```
 
-Set `FOREMAN_VERSION` to test against a specific Foreman version (default: `3.18`):
+Set `FOREMAN_VERSION` to test against a specific Foreman version (default: the latest stable release):
 
 ```bash
 FOREMAN_VERSION=3.17 bundle exec rake test:unit:up
@@ -92,7 +92,7 @@ bundle exec rake acceptance:run \
 | `FOREMAN_PASS` | `changeme` | Foreman login password |
 | `FOREMAN_URL` | `https://foreman` | Foreman URL as seen by Chrome. Override to run tests against a live instance |
 | `FOREMAN_USER` | `admin` | Foreman login username |
-| `FOREMAN_VERSION` | `3.18` | Foreman version to test against |
+| `FOREMAN_VERSION` | latest stable release | Foreman version to test against |
 | `HEADFUL` | unset | Set to `1` to show the browser in noVNC |
 | `SELENIUM_IMAGE` | auto-detected (ARM/x86) | Selenium container image (auto-selects `seleniarm/standalone-chromium` or `selenium/standalone-chrome`) |
 | `SMART_PROXY_OPENBOLT_REF` | `main` | Branch or tag to clone |
