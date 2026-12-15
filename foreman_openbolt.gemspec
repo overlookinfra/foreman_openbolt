@@ -22,5 +22,5 @@ Gem::Specification.new do |s|
 
   s.required_ruby_version = '>= 3.0'
 
-  s.add_dependency 'foreman-tasks', '>= 11.0.0', '< 15'
+  s.add_dependency 'foreman-tasks', '>= 11.0.0', '< 16'
 end
