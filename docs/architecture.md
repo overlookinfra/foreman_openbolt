@@ -355,6 +355,7 @@ The rake tasks for development are in [`rakelib/`](../rakelib):
 | `changelog.rake` | `changelog` |
 | `backport.rake` | `backport`, which copies the package updates to the release branches of foreman-packaging |
 | `versions.rake` | `versions:matrix` and `versions:update` |
+| `rake_test.rake` | `test:rake`, which runs the tests of the rake task helpers in `test/rake/` |
 
 The `FOREMAN_VERSION` environment variable selects the Foreman version for the unit tests and the acceptance tests.
 

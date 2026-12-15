@@ -41,6 +41,8 @@ bundle exec rake versions:matrix  # Print the unit and acceptance test matrices 
 bundle exec rake versions:update  # Rewrite the file from the active Foreman releases and raise the foreman-tasks bound in the gemspec
 ```
 
+`bundle exec rake test:rake` runs the tests of these tasks in `test/rake/` without Docker.
+
 ## Acceptance Tests
 
 Acceptance tests exercise the plugin through the browser using Capybara and Selenium. They build RPMs, start a multi-container environment (Foreman + OpenVox + SSH targets + Chromium), and run tests against the real UI.

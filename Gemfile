@@ -5,6 +5,7 @@ source 'https://rubygems.org'
 gemspec
 
 gem 'erb_lint', '~> 0.9.0'
+gem 'minitest'
 gem 'rake', '~> 13.0', '>= 13.0.6'
 gem 'rubocop', '~> 1.92.3'
 gem 'rubocop-capybara', '~> 2.22'
