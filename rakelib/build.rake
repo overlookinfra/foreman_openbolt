@@ -50,7 +50,9 @@ def build_rpm_builder_image(foreman_version)
       rm -f /etc/yum.repos.d/git-annex.repo
       dnf install -y glibc-langpack-en
       dnf install -y https://yum.theforeman.org/releases/#{foreman_package_release(foreman_version)}/el9/x86_64/foreman-release.rpm
-      dnf install -y rubygems-devel foreman-plugin foreman-assets rubygem-foreman-tasks
+      # The plugin's spec needs nodejs-theforeman-builder for the build. Foreman's
+      # own packages pulled it in up to 5.0 and no longer do.
+      dnf install -y rubygems-devel foreman-plugin foreman-assets rubygem-foreman-tasks nodejs-theforeman-builder
       pip3 install semver
       rpmdev-setuptree
     BASH

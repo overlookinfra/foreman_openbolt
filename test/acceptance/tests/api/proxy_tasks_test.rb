@@ -25,7 +25,11 @@ class ApiProxyTasksTest < ApiAcceptanceTestCase
   end
 
   def test_reload_tasks_returns_reloaded_list
-    resp = @api.post("/api/v2/openbolt/smart_proxies/#{smart_proxy_id}/tasks/reload")
+    resp = @api.post("/api/v2/openbolt/smart_proxies/#{smart_proxy_id}/tasks/reload") do |request|
+      # A reload runs one OpenBolt command per task on the smart proxy. Foreman waits
+      # 60 seconds for it by default, and the client has to outlast that.
+      request.options.timeout = 90
+    end
 
     assert_equal 200, resp.status, resp.body.inspect
     assert_includes resp.body.keys, 'acceptance::echo'
