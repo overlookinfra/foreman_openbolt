@@ -18,16 +18,9 @@ namespace :test do
 
       # foreman-tasks checks its minimum Foreman version only when Foreman
       # boots, so Bundler alone would pick a release that is too new for an
-      # older Foreman. Each entry is the series that foreman-packaging ships
-      # for that Foreman release. Any other version gets the newest release
-      # that the gemspec allows.
-      foreman_tasks_requirement = {
-        '3.17' => '~> 11.0',
-        '3.18' => '~> 11.0',
-        '3.19' => '~> 12.1.0',
-        '5.0' => '~> 13.0',
-        '5.1' => '~> 13.0',
-      }[ENV['FOREMAN_BRANCH'].delete_suffix('-stable')]
+      # older Foreman. test/foreman_versions.yml contains the series that
+      # foreman-packaging ships for each Foreman release.
+      foreman_tasks_requirement = tested_foreman_versions[ENV['FOREMAN_BRANCH'].delete_suffix('-stable')]
       plugin_gems = "gem 'foreman_openbolt', path: '/opt/foreman_openbolt'\\n"
       plugin_gems += "gem 'foreman-tasks', '#{foreman_tasks_requirement}'\\n" if foreman_tasks_requirement
       Container.compose(UNIT_COMPOSE, 'exec', 'test', 'sh', '-c',

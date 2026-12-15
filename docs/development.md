@@ -29,8 +29,10 @@ bundle exec rake test              # Shortcut: up, test, down in one step
 Set `FOREMAN_VERSION` to test against a specific Foreman version (default: the latest stable release):
 
 ```bash
-FOREMAN_VERSION=3.17 bundle exec rake test:unit:up
+FOREMAN_VERSION=5.0 bundle exec rake test:unit:up
 ```
+
+CI runs the unit tests on every Foreman version in `test/foreman_versions.yml` and the acceptance tests on every version except `develop`.
 
 ## Acceptance Tests
 
