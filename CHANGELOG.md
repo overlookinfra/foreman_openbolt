@@ -1,6 +1,24 @@
 # Changelog
 
-## [1.5.0](https://github.com/overlookinfra/foreman_openbolt/tree/1.5.0) (2026-11-25)
+## [1.6.0](https://github.com/overlookinfra/foreman_openbolt/tree/1.6.0) (2026-12-15)
+
+[Full Changelog](https://github.com/overlookinfra/foreman_openbolt/compare/1.5.0...1.6.0)
+
+**Implemented enhancements:**
+
+- foreman-tasks: Allow 15.x [\#145](https://github.com/overlookinfra/foreman_openbolt/pull/145) ([adamlazik1](https://github.com/adamlazik1))
+
+**Fixed bugs:**
+
+- Small fixes for job polling, the test tooling, and the docs [\#140](https://github.com/overlookinfra/foreman_openbolt/pull/140) ([nmburgan](https://github.com/nmburgan))
+
+**Merged pull requests:**
+
+- Fix the acceptance tests and run both suites on the active Foreman versions [\#146](https://github.com/overlookinfra/foreman_openbolt/pull/146) ([nmburgan](https://github.com/nmburgan))
+- Add an architecture guide for developers [\#141](https://github.com/overlookinfra/foreman_openbolt/pull/141) ([nmburgan](https://github.com/nmburgan))
+- Update rubocop requirement from ~\> 1.92.3 to ~\> 1.93.0 [\#138](https://github.com/overlookinfra/foreman_openbolt/pull/138) ([dependabot[bot]](https://github.com/apps/dependabot))
+
+## [1.5.0](https://github.com/overlookinfra/foreman_openbolt/tree/1.5.0) (2026-11-27)
 
 [Full Changelog](https://github.com/overlookinfra/foreman_openbolt/compare/1.4.0...1.5.0)
 
