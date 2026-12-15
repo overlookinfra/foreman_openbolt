@@ -4,7 +4,7 @@
 # at runtime via the rake test:up task.
 #
 # Build:
-#   FOREMAN_BRANCH=3.18-stable docker compose -f test/unit/docker/docker-compose.yml build test
+#   FOREMAN_BRANCH=5.0-stable docker compose -f test/unit/docker/docker-compose.yml build test
 
 FROM rockylinux:9
 
@@ -23,7 +23,7 @@ RUN dnf module enable -y nodejs:22 postgresql:16 && \
       redhat-rpm-config && \
     dnf clean all
 
-ARG FOREMAN_BRANCH=3.18-stable
+ARG FOREMAN_BRANCH=5.0-stable
 
 # Clone Foreman at the specified branch.
 RUN git init /opt/foreman

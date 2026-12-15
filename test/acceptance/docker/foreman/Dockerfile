@@ -9,7 +9,7 @@
 # via setup.sh.
 FROM --platform=linux/amd64 rockylinux:9
 
-ARG FOREMAN_VERSION=3.18
+ARG FOREMAN_VERSION=5.0
 
 # Locale
 RUN dnf install -y glibc-langpack-en && dnf clean all

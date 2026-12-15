@@ -102,6 +102,15 @@ module Actions
 
           new_status = status_result['status']
 
+          # The proxy reports 'invalid' for a job it doesn't know and has no
+          # result for such a job, so only the status gets recorded.
+          if new_status == 'invalid'
+            task_job.update!(status: new_status)
+            log("Proxy has no record of OpenBolt job #{job_id}, so its status was recorded as 'invalid'", :error)
+            finish
+            return
+          end
+
           # Fetch the result before updating the completed status. Writing
           # status first would strand the job on a transient result fetch
           # failure, since the next poll would see completed? and finish
@@ -124,8 +133,7 @@ module Actions
             return
           end
 
-          # Still running. A good status read clears the retry counter.
-          input[:retry_count] = 0
+          # Still running.
           if new_status == task_job.status
             log("Poll for OpenBolt job #{job_id}: status=#{new_status}")
           else
@@ -133,6 +141,10 @@ module Actions
             task_job.update!(status: new_status)
             log("OpenBolt job #{job_id} status changed from '#{previous_status}' to '#{new_status}'", :info)
           end
+
+          # A poll that got this far clears the retry counter. A status that
+          # can't be saved raises above and counts as a failed poll.
+          input[:retry_count] = 0
 
           suspend do |suspended_action|
             world.clock.ping(suspended_action, POLL_INTERVAL.from_now.to_time, :poll)

@@ -11,10 +11,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/theforeman/foreman_openbolt.git"
+    "url": "git+https://github.com/overlookinfra/foreman_openbolt.git"
   },
   "bugs": {
-    "url": "http://projects.theforeman.org/projects/foreman_openbolt/issues"
+    "url": "https://github.com/overlookinfra/foreman_openbolt/issues"
   },
   "peerDependencies": {
     "@theforeman/vendor": ">= 15.0.1"

@@ -182,6 +182,15 @@ Accepts `page` and `per_page` query params. `per_page` is clamped to `[1, 100]`,
 with the special value `all` returning every recorded job in a single page.
 `page` values below 1, or non-numeric, are treated as 1.
 
+## Host groups
+
+`POST /launch/task` accepts an optional `host_groups` parameter, a
+comma-separated list of host group names. Foreman stores the list with the
+job and returns it as an array in the `host_groups` field of the `/jobs` and
+`/jobs/:job_id/status` responses. The list is a record of the host groups
+that the targets were selected from. It does not select targets and is not
+sent to the smart proxy, so `targets` must still list every host.
+
 ## Encrypted options
 
 To use the saved encrypted Foreman default for an option (for example,
