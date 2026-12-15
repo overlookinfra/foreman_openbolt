@@ -11,9 +11,8 @@ The version is maintained in three files:
 If the minimum Foreman version changes, also update:
 
 1. `lib/foreman_openbolt/engine.rb` -- `requires_foreman '>= X.Y.Z'`
-2. `.github/workflows/test.yml` and `.github/workflows/acceptance.yml` -- the `foreman_version` matrix entries
+2. `test/foreman_versions.yml` -- the tested Foreman versions and the foreman-tasks requirement for each. `bundle exec rake versions:update` and the daily `update_versions.yml` workflow maintain this file.
 3. `README.md` -- the supported Foreman version in the Installation section
-4. `rakelib/unit.rake` -- the foreman-tasks requirement for each Foreman version
 
 ## Release steps
 

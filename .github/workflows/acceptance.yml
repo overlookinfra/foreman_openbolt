@@ -9,14 +9,27 @@ env:
   BUNDLE_WITH: acceptance
 
 jobs:
+  acceptance_matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      foreman: ${{ steps.foreman.outputs.acceptance }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - id: foreman
+        run: bundle exec rake versions:matrix
+
   acceptance:
     runs-on: ubuntu-latest
+    needs: acceptance_matrix
     strategy:
       fail-fast: false
       matrix:
-        foreman_version:
-          - '3.17'
-          - '3.18'
+        foreman_version: ${{ fromJSON(needs.acceptance_matrix.outputs.foreman) }}
     name: Acceptance (Foreman ${{ matrix.foreman_version }})
 
     steps:

@@ -29,8 +29,19 @@ bundle exec rake test              # Shortcut: up, test, down in one step
 Set `FOREMAN_VERSION` to test against a specific Foreman version (default: the latest stable release):
 
 ```bash
-FOREMAN_VERSION=3.17 bundle exec rake test:unit:up
+FOREMAN_VERSION=5.0 bundle exec rake test:unit:up
 ```
+
+The unit test tasks stop with an error when the selected version is not in `test/foreman_versions.yml`.
+
+CI runs the unit tests on every Foreman version in `test/foreman_versions.yml` and the acceptance tests on every version except `develop`, for the reason in [Follow-up Work](architecture.md#follow-up-work). Two tasks read and maintain that file:
+
+```bash
+bundle exec rake versions:matrix  # Print the unit and acceptance test matrices for CI
+bundle exec rake versions:update  # Rewrite the file from the active Foreman releases and raise the foreman-tasks bound in the gemspec
+```
+
+`bundle exec rake test:rake` runs the tests of these tasks in `test/rake/` without Docker.
 
 ## Acceptance Tests
 
@@ -56,6 +67,8 @@ bundle exec rake acceptance:clean   # Full reset: stop containers, remove images
 ```
 
 The `acceptance:up` task is idempotent and can be re-run to pick up new RPM changes. It caches the Foreman Docker image per version so subsequent runs are faster.
+
+With `FOREMAN_VERSION=develop`, the acceptance environment installs the nightly packages of Foreman.
 
 **Watching tests in the browser:**
 

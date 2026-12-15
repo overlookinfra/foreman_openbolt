@@ -31,6 +31,18 @@ jobs:
       - name: Run linters
         run: bundle exec rake lint
 
+  rake_test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Run rake task tests
+        run: bundle exec rake test:rake
+
   gem_build_matrix:
     runs-on: ubuntu-latest
     outputs:
@@ -58,17 +70,27 @@ jobs:
       - name: Verify gem builds
         run: gem build --strict --verbose *.gemspec
 
+  unit_test_matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      foreman: ${{ steps.foreman.outputs.unit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - id: foreman
+        run: bundle exec rake versions:matrix
+
   unit_test:
     runs-on: ubuntu-latest
+    needs: unit_test_matrix
     strategy:
       fail-fast: false
       matrix:
-        foreman_version:
-          - '3.17'
-          - '3.18'
-          - '3.19'
-          - '5.0'
-          - develop
+        foreman_version: ${{ fromJSON(needs.unit_test_matrix.outputs.foreman) }}
     name: Unit tests (Foreman ${{ matrix.foreman_version }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -109,6 +131,7 @@ jobs:
     if: always()
     needs:
       - lint
+      - rake_test
       - gem_build_test
       - unit_test
     runs-on: ubuntu-24.04

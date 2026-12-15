@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
+require 'yaml'
 require_relative 'rakelib/utils/shell'
+
+FOREMAN_VERSIONS_FILE = 'test/foreman_versions.yml'
 
 def latest_foreman_version
   return @latest_foreman_version if @latest_foreman_version
@@ -54,6 +57,15 @@ def supported_foreman_releases
           .grep(min..max)
           .sort
           .map(&:to_s)
+end
+
+def tested_foreman_versions
+  YAML.load_file(FOREMAN_VERSIONS_FILE)
+end
+
+# Foreman publishes the packages of its develop branch as the nightly release.
+def foreman_package_release(foreman_version)
+  foreman_version == 'develop' ? 'nightly' : foreman_version
 end
 
 task default: :lint

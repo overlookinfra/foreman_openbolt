@@ -49,6 +49,16 @@ Rails/Blank:
     - 'Rakefile'
     - 'rakelib/**/*'
 
+# The rake tasks run without ActiveSupport, so pluck is not defined there.
+# The todo file excludes a test for this cop, and both lists have to apply.
+Rails/Pluck:
+  inherit_mode:
+    merge:
+      - Exclude
+  Exclude:
+    - 'Rakefile'
+    - 'rakelib/**/*'
+
 Rails/RakeEnvironment:
   Enabled: false
 

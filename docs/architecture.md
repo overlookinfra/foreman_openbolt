@@ -354,6 +354,8 @@ The rake tasks for development are in [`rakelib/`](../rakelib):
 | `build.rake` | `build:gem`, `build:rpm`, and `build:deb` |
 | `changelog.rake` | `changelog` |
 | `backport.rake` | `backport`, which copies the package updates to the release branches of foreman-packaging |
+| `versions.rake` | `versions:matrix` and `versions:update` |
+| `rake_test.rake` | `test:rake`, which runs the tests of the rake task helpers in `test/rake/` |
 
 The `FOREMAN_VERSION` environment variable selects the Foreman version for the unit tests and the acceptance tests.
 
@@ -365,6 +367,7 @@ The GitHub Actions workflows are in [`.github/workflows/`](../.github/workflows)
 | `acceptance.yml` | On request | The acceptance tests. |
 | `build.yml` | On request | The RPM and DEB packages. |
 | `prepare_release.yml`, `release.yml` | On request | The release. See [Releasing](releasing.md). |
+| `update_versions.yml` | Daily and on request | A pull request that updates `test/foreman_versions.yml` and the foreman-tasks bound in the gemspec. The workflow also starts the acceptance tests on that pull request. |
 
 ## Where to Make Common Changes
 
@@ -408,3 +411,7 @@ The GitHub Actions workflows are in [`.github/workflows/`](../.github/workflows)
 1. Add the status to the smart proxy plugin, which is where the statuses come from.
 2. Add it to `STATUSES` and to `COMPLETED_STATUSES` or `RUNNING_STATUSES` in [`TaskJob`](../app/models/foreman_openbolt/task_job.rb).
 3. Add it to the status lists in [`constants.js`](../webpack/src/Components/common/constants.js).
+
+## Follow-up Work
+
+- Acceptance tests on Foreman develop. The plugin UI needs PatternFly 6 support, and the package builds need EL 10.

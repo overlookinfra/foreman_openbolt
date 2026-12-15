@@ -49,7 +49,7 @@ def build_rpm_builder_image(foreman_version)
       # in the RPM build needs it, so drop the repo file.
       rm -f /etc/yum.repos.d/git-annex.repo
       dnf install -y glibc-langpack-en
-      dnf install -y https://yum.theforeman.org/releases/#{foreman_version}/el9/x86_64/foreman-release.rpm
+      dnf install -y https://yum.theforeman.org/releases/#{foreman_package_release(foreman_version)}/el9/x86_64/foreman-release.rpm
       dnf install -y rubygems-devel foreman-plugin foreman-assets rubygem-foreman-tasks
       pip3 install semver
       rpmdev-setuptree

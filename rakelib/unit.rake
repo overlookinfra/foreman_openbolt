@@ -4,11 +4,20 @@ require_relative 'utils/container'
 
 UNIT_COMPOSE = File.join(__dir__, '..', 'test', 'unit', 'docker', 'docker-compose.yml')
 
+def unit_foreman_version
+  ENV['FOREMAN_BRANCH'].delete_suffix('-stable')
+end
+
 namespace :test do
   namespace :unit do
     desc 'Build the unit test container image'
     task :build do
       ENV['FOREMAN_BRANCH'] ||= selected_foreman_version == 'develop' ? 'develop' : "#{selected_foreman_version}-stable"
+      tested_versions = tested_foreman_versions.keys
+      unless tested_versions.include?(unit_foreman_version)
+        abort "The unit tests do not run on Foreman #{unit_foreman_version}. " \
+              "#{FOREMAN_VERSIONS_FILE} lists the tested versions: #{tested_versions.join(', ')}.".red
+      end
       Container.compose(UNIT_COMPOSE, 'build', '--build-arg', "FOREMAN_BRANCH=#{ENV['FOREMAN_BRANCH']}", 'test')
     end
 
@@ -18,15 +27,9 @@ namespace :test do
 
       # foreman-tasks checks its minimum Foreman version only when Foreman
       # boots, so Bundler alone would pick a release that is too new for an
-      # older Foreman. Each entry is the series that foreman-packaging ships
-      # for that Foreman release. Any other version gets the newest release
-      # that the gemspec allows.
-      foreman_tasks_requirement = {
-        '3.17' => '~> 11.0',
-        '3.18' => '~> 11.0',
-        '3.19' => '~> 12.1.0',
-        '5.0' => '~> 13.0',
-      }[ENV['FOREMAN_BRANCH'].delete_suffix('-stable')]
+      # older Foreman. test/foreman_versions.yml contains the series that
+      # foreman-packaging ships for each Foreman release.
+      foreman_tasks_requirement = tested_foreman_versions[unit_foreman_version]
       plugin_gems = "gem 'foreman_openbolt', path: '/opt/foreman_openbolt'\\n"
       plugin_gems += "gem 'foreman-tasks', '#{foreman_tasks_requirement}'\\n" if foreman_tasks_requirement
       Container.compose(UNIT_COMPOSE, 'exec', 'test', 'sh', '-c',
