@@ -61,6 +61,14 @@ class AcceptanceTestCase < Test::Unit::TestCase
   def teardown
     visit '/users/logout'
     Capybara.reset_sessions!
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    # Capybara 3.40.0 clears the browser data of the origin "*", which Chrome 158
+    # and later refuse, so the next test would start logged in. Fixed upstream in
+    # teamcapybara/capybara#2868 but not yet released. Remove this rescue once
+    # Capybara ships a release with that PR.
+    browser = page.driver.browser
+    browser.execute_cdp('Network.clearBrowserCookies')
+    browser.execute_cdp('Storage.clearDataForOrigin', origin: FOREMAN_URL, storageTypes: 'local_storage')
   end
 
   def foreman_login(user: FOREMAN_USER, password: FOREMAN_PASS)
