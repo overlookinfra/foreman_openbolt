@@ -367,7 +367,7 @@ The GitHub Actions workflows are in [`.github/workflows/`](../.github/workflows)
 | `acceptance.yml` | On request | The acceptance tests. |
 | `build.yml` | On request | The RPM and DEB packages. |
 | `prepare_release.yml`, `release.yml` | On request | The release. See [Releasing](releasing.md). |
-| `update_versions.yml` | Daily and on request | A pull request that updates `test/foreman_versions.yml` and the foreman-tasks bound in the gemspec. |
+| `update_versions.yml` | Daily and on request | A pull request that updates `test/foreman_versions.yml` and the foreman-tasks bound in the gemspec. The workflow also starts the acceptance tests on that pull request. |
 
 ## Where to Make Common Changes
 
