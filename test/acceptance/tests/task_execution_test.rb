@@ -15,12 +15,14 @@ class TaskExecutionTest < AcceptanceTestCase
     # client-side redirect back to the Launch page (TaskExecution/index.js
     # useEffect with !jobId calls history.push(LAUNCH_TASK)).
     visit '/foreman_openbolt/page_task_execution'
+
     assert_selector 'h1', text: 'Launch OpenBolt Task', wait: 15
   end
 
   def test_task_details_tab_shows_task_name_and_submitted_parameters
     launch_task_via_ui('acceptance::echo',
       params: { 'message' => 'details tab test' })
+
     assert_task_completed
 
     # Click the "Task Details" tab (second tab in ExecutionDisplay).

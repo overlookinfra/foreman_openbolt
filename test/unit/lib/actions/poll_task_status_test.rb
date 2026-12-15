@@ -8,6 +8,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
   context 'plan' do
     test 'stores job_id and proxy_id in input' do
       action = create_and_plan_action(Actions::ForemanOpenbolt::PollTaskStatus, 'job-123', 42)
+
       assert_equal 'job-123', action.input[:job_id]
       assert_equal 42, action.input[:proxy_id]
     end
@@ -16,6 +17,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
   context 'rescue_strategy' do
     test 'uses Skip rescue strategy' do
       action = create_action(Actions::ForemanOpenbolt::PollTaskStatus)
+
       assert_equal Dynflow::Action::Rescue::Skip, action.rescue_strategy
     end
   end
@@ -54,6 +56,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
       run_action(action)
 
       @job.reload
+
       assert_equal 'success', @job.status
       assert_equal({ 'items' => [] }, @job.result)
       assert_equal 'done', @job.log
@@ -111,6 +114,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
 
       assert_requested(result_stub)
       @job.reload
+
       assert_equal 'running', @job.status
       assert_nil @job.result
       assert_equal 1, run.input[:retry_count]
@@ -128,6 +132,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
       run_action(action)
 
       @job.reload
+
       assert_equal 'exception', @job.status
       assert_nil @job.result
     end
@@ -144,6 +149,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
       run_action(action)
 
       @job.reload
+
       assert_equal 'success', @job.status
       assert_nil @job.result
     end
@@ -162,6 +168,7 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
 
       assert_not_requested(result_stub)
       @job.reload
+
       assert_equal 'invalid', @job.status
       assert_not_nil @job.completed_at
       # The run step only ends in success when the action didn't suspend for another poll.

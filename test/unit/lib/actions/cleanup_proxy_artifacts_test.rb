@@ -8,6 +8,7 @@ class CleanupProxyArtifactsTest < ForemanOpenbolt::PluginTestCase
   context 'plan' do
     test 'stores proxy_id and job_id in input' do
       action = create_and_plan_action(Actions::ForemanOpenbolt::CleanupProxyArtifacts, 42, 'job-123')
+
       assert_equal 42, action.input[:proxy_id]
       assert_equal 'job-123', action.input[:job_id]
     end
@@ -16,6 +17,7 @@ class CleanupProxyArtifactsTest < ForemanOpenbolt::PluginTestCase
   context 'rescue_strategy' do
     test 'uses Skip rescue strategy' do
       action = create_action(Actions::ForemanOpenbolt::CleanupProxyArtifacts)
+
       assert_equal Dynflow::Action::Rescue::Skip, action.rescue_strategy
     end
   end
@@ -36,6 +38,7 @@ class CleanupProxyArtifactsTest < ForemanOpenbolt::PluginTestCase
       stub = stub_request(:delete, %r{openbolt/job})
       action = create_and_plan_action(Actions::ForemanOpenbolt::CleanupProxyArtifacts, -1, 'job-456')
       run_action(action)
+
       assert_not_requested(stub)
     end
 

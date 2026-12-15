@@ -26,6 +26,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: tasks.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = @api.fetch_tasks
+
       assert_equal tasks, result
     end
 
@@ -64,6 +65,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: reloaded_tasks.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = @api.reload_tasks
+
       assert_equal reloaded_tasks, result
       assert_equal reloaded_tasks, @api.tasks
     end
@@ -76,6 +78,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: options.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = @api.openbolt_options
+
       assert_equal options, result
     end
 
@@ -86,6 +89,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
 
       @api.openbolt_options
       @api.openbolt_options
+
       assert_requested(stub, times: 1)
     end
   end
@@ -102,6 +106,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         parameters: { 'name' => 'nginx' },
         options: { 'transport' => 'ssh' }
       )
+
       assert_equal response_body, result
     end
 
@@ -122,6 +127,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         parameters: { 'name' => 'nginx', 'version' => '1.0' },
         options: { 'transport' => 'ssh', 'run-as' => 'root' }
       )
+
       assert_requested(stub)
     end
   end
@@ -133,6 +139,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: status_body.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = @api.job_status(job_id: 'test-123')
+
       assert_equal status_body, result
     end
   end
@@ -144,6 +151,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: result_body.to_json, headers: { 'Content-Type' => 'application/json' })
 
       result = @api.job_result(job_id: 'test-123')
+
       assert_equal result_body, result
     end
   end
@@ -154,6 +162,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: '{"deleted": true}', headers: { 'Content-Type' => 'application/json' })
 
       result = @api.delete_job_artifacts(job_id: 'test-123')
+
       assert_equal({ 'deleted' => true }, result)
     end
   end
@@ -239,6 +248,7 @@ class ProxyApiOpenboltTest < ForemanOpenbolt::PluginTestCase
         .to_return(status: 200, body: error_body, headers: { 'Content-Type' => 'application/json' })
 
       result = @api.launch_task(name: 'bogus', targets: 'host1', parameters: {}, options: {})
+
       assert_equal('Job not found: bogus', result['error']['message'])
     end
 

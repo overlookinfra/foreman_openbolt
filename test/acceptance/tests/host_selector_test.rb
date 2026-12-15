@@ -9,6 +9,7 @@ class HostSelectorTest < AcceptanceTestCase
     super
     foreman_login
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
   end

@@ -13,6 +13,7 @@ class SettingsTest < AcceptanceTestCase
 
   def test_openbolt_user_setting_populates_default
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
 
@@ -33,6 +34,7 @@ class SettingsTest < AcceptanceTestCase
     update_foreman_setting('openbolt_password', 'acceptance-test-password')
     begin
       visit '/foreman_openbolt/page_launch_task'
+
       assert_selector '#smart-proxy-input', wait: 15
       select_first_proxy
 
@@ -40,6 +42,7 @@ class SettingsTest < AcceptanceTestCase
       # string so the user knows the saved value will be used. The real value
       # is never sent to the browser.
       field = find_by_id('param_password', wait: 10)
+
       assert_equal 'password', field['type']
       assert_equal ENCRYPTED_DEFAULT_PLACEHOLDER, field.value.to_s
 
@@ -49,12 +52,14 @@ class SettingsTest < AcceptanceTestCase
       within(:xpath, "//tr[.//input[@id='param_password']]") do
         first('button').click
       end
+
       assert_selector '.pf-v5-c-helper-text__item',
         text: /saved, encrypted default/i, wait: 10
 
       # Typing a new value must replace the placeholder so the task uses
       # what the user entered instead of the saved default.
       field.fill_in with: 'override-value'
+
       assert_equal 'override-value', field.value.to_s
     ensure
       update_foreman_setting('openbolt_password', '')
@@ -67,8 +72,10 @@ class SettingsTest < AcceptanceTestCase
 
     # Verify the launch page reflects the change
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
+
     assert_selector '#param_user', wait: 10
     assert_equal 'newuser', find_by_id('param_user').value
 
@@ -78,6 +85,7 @@ class SettingsTest < AcceptanceTestCase
 
   def test_host_key_check_setting_flows_through_to_checkbox_state
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
 
@@ -88,8 +96,9 @@ class SettingsTest < AcceptanceTestCase
     # were broken, the checkbox would render checked. Asserting
     # unchecked here proves the configured value (false) flowed through.
     field = find_by_id('param_host-key-check', wait: 10)
+
     assert_equal 'checkbox', field['type']
-    refute field.checked?,
+    refute_predicate field, :checked?,
       'Expected host-key-check to be unchecked, matching the acceptance fixture value'
   end
 end

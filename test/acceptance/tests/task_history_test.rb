@@ -12,10 +12,12 @@ class TaskHistoryTest < AcceptanceTestCase
   def test_history_shows_completed_tasks_and_navigation
     # Launch a task to seed history
     launch_task_via_ui('acceptance::echo', params: { 'message' => 'history test' })
+
     assert_task_completed
 
     # Visit history and verify the entry appears
     visit '/foreman_openbolt/page_task_history'
+
     assert_selector 'h1', text: 'Task History', wait: 15
     assert_no_selector '[aria-label="Loading task history"]', wait: 15
     assert_selector 'table[aria-label="Task history table"] tbody tr', minimum: 1
@@ -26,15 +28,19 @@ class TaskHistoryTest < AcceptanceTestCase
 
     # Navigate to execution details from history
     first('a[aria-label="View Details"]').click
+
     assert_selector 'h1', text: 'Task Execution', wait: 15
 
     # Launch another task and verify it appears at the top of history.
     launch_task_via_ui('acceptance::noop_task')
+
     assert_task_completed
 
     visit '/foreman_openbolt/page_task_history'
+
     assert_selector 'table[aria-label="Task history table"] tbody tr', minimum: 1, wait: 15
     first_row_after = first('table[aria-label="Task history table"] tbody tr').text
+
     assert_not_equal first_row_before, first_row_after,
       'Expected newly launched task to appear as the first history row'
   end
@@ -43,9 +49,11 @@ class TaskHistoryTest < AcceptanceTestCase
     # 'target' matches both target1 and target2, so the popover count
     # will be 2.
     launch_task_via_ui('acceptance::noop_task')
+
     assert_task_completed
 
     visit '/foreman_openbolt/page_task_history'
+
     assert_no_selector '[aria-label="Loading task history"]', wait: 15
     assert_selector 'table[aria-label="Task history table"] tbody tr', minimum: 1, wait: 15
 
@@ -65,9 +73,11 @@ class TaskHistoryTest < AcceptanceTestCase
   def test_task_popover_shows_submitted_parameters_on_history_row
     launch_task_via_ui('acceptance::echo',
       params: { 'message' => 'popover history param' })
+
     assert_task_completed
 
     visit '/foreman_openbolt/page_task_history'
+
     assert_no_selector '[aria-label="Loading task history"]', wait: 15
     assert_selector 'table[aria-label="Task history table"] tbody tr', minimum: 1, wait: 15
 

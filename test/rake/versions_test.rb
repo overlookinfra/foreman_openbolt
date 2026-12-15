@@ -37,11 +37,13 @@ class VersionsTest < Minitest::Test
 
   def test_active_versions_are_supported_and_rc_releases_in_version_order_with_develop_last
     states = { '5.10' => 'supported', '5.9' => 'supported', '5.11' => 'RC', '5.8' => 'unsupported', '3.0' => nil, 'nightly' => 'nightly' }
+
     assert_equal ['5.9', '5.10', '5.11', 'develop'], active_foreman_versions(states, '3.17')
   end
 
   def test_active_versions_leave_out_releases_below_the_minimum
     states = { '3.19' => 'supported', '5.0' => 'supported', 'nightly' => 'nightly' }
+
     assert_equal ['5.0', 'develop'], active_foreman_versions(states, '5.0')
   end
 

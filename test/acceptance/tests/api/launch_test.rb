@@ -9,6 +9,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
       task_name: 'acceptance::noop_task',
       targets: 'target1.example.com',
       parameters: {})
+
     assert_equal 201, resp.status, resp.body.inspect
     assert resp.body['job_id'].is_a?(String) && !resp.body['job_id'].empty?,
       "expected non-empty job_id, got: #{resp.body.inspect}"
@@ -20,6 +21,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
       task_name: 'acceptance::noop_task',
       targets: 'target1.example.com',
       parameters: {})
+
     assert_equal 400, resp.status, resp.body.inspect
     assert_kind_of Hash, resp.body['error']
     assert_equal 'Smart Proxy ID is required', resp.body.dig('error', 'message')
@@ -30,6 +32,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
       smart_proxy_id: smart_proxy_id,
       targets: 'target1.example.com',
       parameters: {})
+
     assert_equal 400, resp.status, resp.body.inspect
     assert_match(/Task name and targets cannot be empty/, resp.body.dig('error', 'message').to_s)
   end
@@ -39,6 +42,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
       smart_proxy_id: smart_proxy_id,
       task_name: 'acceptance::noop_task',
       parameters: {})
+
     assert_equal 400, resp.status, resp.body.inspect
     assert_match(/Task name and targets cannot be empty/, resp.body.dig('error', 'message').to_s)
   end
@@ -52,6 +56,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
       task_name: 'acceptance::does_not_exist',
       targets: 'target1.example.com',
       parameters: {})
+
     assert_equal 400, resp.status, resp.body.inspect
     assert_match(/Task execution failed/, resp.body.dig('error', 'message').to_s)
   end
@@ -68,6 +73,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
     )
 
     result_resp = @api.get("/api/v2/openbolt/jobs/#{job_id}/result")
+
     assert_equal 200, result_resp.status, result_resp.body.inspect
     assert_equal 'success', result_resp.body['status'], result_resp.body.inspect
     assert_equal 'task', result_resp.body['kind']

@@ -7,13 +7,15 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'completed? returns true for completed statuses' do
       ForemanOpenbolt::TaskJob::COMPLETED_STATUSES.each do |status|
         job = FactoryBot.build(:task_job, status: status)
-        assert job.completed?, "Expected completed? to be true for status '#{status}'"
+
+        assert_predicate job, :completed?, "Expected completed? to be true for status '#{status}'"
       end
     end
 
     test 'completed? returns false for running statuses' do
       ForemanOpenbolt::TaskJob::RUNNING_STATUSES.each do |status|
         job = FactoryBot.build(:task_job, status: status)
+
         assert_not job.completed?, "Expected completed? to be false for status '#{status}'"
       end
     end
@@ -21,13 +23,15 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'running? returns true for running statuses' do
       ForemanOpenbolt::TaskJob::RUNNING_STATUSES.each do |status|
         job = FactoryBot.build(:task_job, status: status)
-        assert job.running?, "Expected running? to be true for status '#{status}'"
+
+        assert_predicate job, :running?, "Expected running? to be true for status '#{status}'"
       end
     end
 
     test 'running? returns false for completed statuses' do
       ForemanOpenbolt::TaskJob::COMPLETED_STATUSES.each do |status|
         job = FactoryBot.build(:task_job, status: status)
+
         assert_not job.running?, "Expected running? to be false for status '#{status}'"
       end
     end
@@ -37,11 +41,13 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     # submitted_at could be nil for old rows that predate the column
     test 'returns nil when submitted_at is nil' do
       job = FactoryBot.build(:task_job, submitted_at: nil)
+
       assert_nil job.duration
     end
 
     test 'returns nil when completed_at is nil' do
       job = FactoryBot.build(:task_job, completed_at: nil)
+
       assert_nil job.duration
     end
 
@@ -49,6 +55,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
       submitted = Time.current
       completed = submitted + 45.seconds
       job = FactoryBot.build(:task_job, submitted_at: submitted, completed_at: completed)
+
       assert_in_delta 45.0, job.duration, 0.1
     end
   end
@@ -57,11 +64,13 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'returns 0 when targets is nil' do
       job = FactoryBot.build(:task_job)
       job.targets = nil
+
       assert_equal 0, job.target_count
     end
 
     test 'returns correct count for populated targets' do
       job = FactoryBot.build(:task_job, targets: ['a.com', 'b.com', 'c.com'])
+
       assert_equal 3, job.target_count
     end
   end
@@ -70,11 +79,13 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'returns empty string when targets is nil' do
       job = FactoryBot.build(:task_job)
       job.targets = nil
+
       assert_equal '', job.formatted_targets
     end
 
     test 'returns CSV string for populated targets' do
       job = FactoryBot.build(:task_job, targets: ['host1.com', 'host2.com'])
+
       assert_equal 'host1.com, host2.com', job.formatted_targets
     end
   end
@@ -82,17 +93,20 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
   context 'validations' do
     test 'valid with all required attributes' do
       job = FactoryBot.build(:task_job)
-      assert job.valid?
+
+      assert_predicate job, :valid?
     end
 
     test 'invalid without task_name' do
       job = FactoryBot.build(:task_job, task_name: nil)
+
       assert_not job.valid?
       assert_includes job.errors[:task_name], "can't be blank"
     end
 
     test 'invalid without job_id' do
       job = FactoryBot.build(:task_job, job_id: nil)
+
       assert_not job.valid?
       assert_includes job.errors[:job_id], "can't be blank"
     end
@@ -100,18 +114,21 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'invalid with duplicate job_id' do
       FactoryBot.create(:task_job, job_id: 'unique-id')
       duplicate = FactoryBot.build(:task_job, job_id: 'unique-id')
+
       assert_not duplicate.valid?
       assert_includes duplicate.errors[:job_id], 'has already been taken'
     end
 
     test 'invalid with unknown status' do
       job = FactoryBot.build(:task_job, status: 'unknown')
+
       assert_not job.valid?
       assert_includes job.errors[:status], 'is not included in the list'
     end
 
     test 'invalid without targets' do
       job = FactoryBot.build(:task_job, targets: nil)
+
       assert_not job.valid?
       assert_includes job.errors[:targets], "can't be blank"
     end
@@ -128,6 +145,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
 
     test 'running scope returns pending and running jobs' do
       results = ForemanOpenbolt::TaskJob.running
+
       assert_includes results, @pending_job
       assert_includes results, @running_job
       assert_not_includes results, @success_job
@@ -136,6 +154,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
 
     test 'completed scope returns completed jobs' do
       results = ForemanOpenbolt::TaskJob.completed
+
       assert_includes results, @success_job
       assert_includes results, @failure_job
       assert_not_includes results, @pending_job
@@ -145,6 +164,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'recent scope orders by submitted_at' do
       results = ForemanOpenbolt::TaskJob.recent
       submitted_times = results.map(&:submitted_at)
+
       assert_equal submitted_times, submitted_times.sort.reverse
     end
 
@@ -153,6 +173,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
       other_job = FactoryBot.create(:task_job, smart_proxy: other_proxy)
 
       results = ForemanOpenbolt::TaskJob.for_proxy(@proxy)
+
       assert_includes results, @pending_job
       assert_not_includes results, other_job
     end
@@ -161,15 +182,18 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
   context 'callbacks' do
     test 'set_completed_at sets completed_at when status changes to completed' do
       job = FactoryBot.create(:task_job, status: 'running')
+
       assert_nil job.completed_at
 
       job.update!(status: 'success')
+
       assert_not_nil job.completed_at
     end
 
     test 'set_completed_at does not set completed_at when status stays running' do
       job = FactoryBot.create(:task_job, status: 'running')
       job.update!(task_name: 'different::task')
+
       assert_nil job.completed_at
     end
 
@@ -255,6 +279,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
       })
 
       @job.reload
+
       assert_equal 'success', @job.status
       assert_equal 'bolt task run mymod::install', @job.command
       assert_equal({ 'items' => [{ 'status' => 'success' }] }, @job.result)
@@ -264,18 +289,21 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
     test 'skips update for blank proxy result' do
       original_status = @job.status
       @job.update_from_proxy_result!(nil)
+
       assert_equal original_status, @job.reload.status
     end
 
     test 'skips update for empty hash' do
       original_status = @job.status
       @job.update_from_proxy_result!({})
+
       assert_equal original_status, @job.reload.status
     end
 
     test 'only updates fields present in the result' do
       @job.update_from_proxy_result!({ 'status' => 'failure' })
       @job.reload
+
       assert_equal 'failure', @job.status
       assert_nil @job.command
       assert_nil @job.result
@@ -285,6 +313,7 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
       @job.update!(result: { 'items' => [{ 'status' => 'success' }] })
       @job.update_from_proxy_result!({ 'status' => 'success', 'value' => nil })
       @job.reload
+
       assert_nil @job.result
     end
   end

@@ -22,12 +22,14 @@ module Api
             .to_return(status: 200, body: tasks.to_json, headers: { 'Content-Type' => 'application/json' })
 
           get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :success
           assert_equal tasks, JSON.parse(response.body)
         end
 
         test 'returns not_found when smart_proxy does not exist' do
           get :tasks, params: { smart_proxy_id: -1 }, session: @session
+
           assert_response :not_found
           assert_match(/not found/, JSON.parse(response.body)['error']['message'])
         end
@@ -38,6 +40,7 @@ module Api
               headers: { 'Content-Type' => 'application/json' })
 
           get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :bad_gateway
         end
 
@@ -45,6 +48,7 @@ module Api
           ::ProxyAPI::Openbolt.expects(:new).raises(StandardError, 'ssl setup failed')
 
           get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :bad_gateway
           assert_match(/Failed to connect to Smart Proxy/,
             JSON.parse(response.body)['error']['message'])
@@ -58,6 +62,7 @@ module Api
             .to_return(status: 200, body: tasks.to_json, headers: { 'Content-Type' => 'application/json' })
 
           post :reload_tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :success
           assert_equal tasks, JSON.parse(response.body)
         end
@@ -76,8 +81,10 @@ module Api
               headers: { 'Content-Type' => 'application/json' })
 
           get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :success
           body = JSON.parse(response.body)
+
           assert_equal 'winrm', body['transport']['default']
           assert_equal false, body['verbose']['default']
         end
@@ -93,8 +100,10 @@ module Api
               headers: { 'Content-Type' => 'application/json' })
 
           get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :success
           body = JSON.parse(response.body)
+
           assert_equal '[Use saved encrypted default]', body['password']['default']
           assert_no_match(/real-secret-value/, response.body)
         end
@@ -120,6 +129,7 @@ module Api
 
           assert_response :success
           body = JSON.parse(response.body)
+
           assert_equal 'api-job-1', body['job_id']
           assert_equal 'task', body['kind']
         end
@@ -149,12 +159,14 @@ module Api
             }, session: @session
           end
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_equal 'mymod::install', job.task_name
           assert_equal %w[host1.example.com host2.example.com], job.targets
         end
 
         test 'returns bad_request when task_name and targets are missing' do
           post :launch_task, params: { smart_proxy_id: @proxy.id }, session: @session
+
           assert_response :bad_request
         end
 
@@ -192,8 +204,10 @@ module Api
 
         test 'returns bad_request when smart_proxy_id is missing' do
           post :launch_task, params: { task_name: 'test::task', targets: 'host1' }, session: @session
+
           assert_response :bad_request
           body = JSON.parse(response.body)
+
           assert_kind_of Hash, body['error']
           assert_match(/Smart Proxy ID is required/, body['error']['message'])
         end
@@ -230,6 +244,7 @@ module Api
           end
 
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_equal '*****', job.openbolt_options['password']
           assert_equal 'ssh', job.openbolt_options['transport']
         end
@@ -253,6 +268,7 @@ module Api
           end
 
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_equal '*****', job.openbolt_options['password']
           assert_equal 'ssh', job.openbolt_options['transport']
         end
@@ -271,6 +287,7 @@ module Api
             JSON.parse(response.body)['error']['message'])
 
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_not_nil job, 'TaskJob row should be persisted even when polling scheduling fails'
           assert_equal 'exception', job.status
         end
@@ -297,6 +314,7 @@ module Api
             JSON.parse(response.body)['error']['message'])
 
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_not_nil job, 'TaskJob row should still be persisted'
           assert_equal 'pending', job.status
         end
@@ -315,6 +333,7 @@ module Api
 
           assert_response :success
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_not_nil job
           assert_equal '', job.task_description
           assert_equal 'pending', job.status
@@ -331,6 +350,7 @@ module Api
 
           assert_response :success
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_not_nil job
           assert_equal '', job.task_description
           assert_equal 'pending', job.status
@@ -348,6 +368,7 @@ module Api
 
           assert_response :internal_server_error
           body = JSON.parse(response.body)
+
           assert_match(/api-job-1/, body['error']['message'])
           assert_match(/could not record/i, body['error']['message'])
         end
@@ -368,6 +389,7 @@ module Api
           end
 
           job = ForemanOpenbolt::TaskJob.find_by(job_id: 'api-job-1')
+
           assert_equal({ 'name' => 'nginx', 'version' => '1.21' }, job.task_parameters)
         end
       end
@@ -380,6 +402,7 @@ module Api
 
           get :tasks, params: { smart_proxy_id: @proxy.id },
             session: set_session_user(unprivileged)
+
           assert_response :forbidden
         end
 
@@ -393,6 +416,7 @@ module Api
             task_name: 'mymod::install',
             targets: 'host1.example.com',
           }, session: set_session_user(unprivileged)
+
           assert_response :forbidden
         end
 
@@ -410,6 +434,7 @@ module Api
 
           get :tasks, params: { smart_proxy_id: @proxy.id },
             session: set_session_user(granted)
+
           assert_response :success
         end
 
@@ -420,6 +445,7 @@ module Api
 
           get :task_options, params: { smart_proxy_id: @proxy.id },
             session: set_session_user(unprivileged)
+
           assert_response :forbidden
         end
 
@@ -430,6 +456,7 @@ module Api
 
           post :reload_tasks, params: { smart_proxy_id: @proxy.id },
             session: set_session_user(unprivileged)
+
           assert_response :forbidden
         end
       end
