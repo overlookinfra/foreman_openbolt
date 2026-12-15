@@ -32,6 +32,8 @@ Set `FOREMAN_VERSION` to test against a specific Foreman version (default: the l
 FOREMAN_VERSION=5.0 bundle exec rake test:unit:up
 ```
 
+The unit test tasks stop with an error when the selected version is not in `test/foreman_versions.yml`.
+
 CI runs the unit tests on every Foreman version in `test/foreman_versions.yml` and the acceptance tests on every version except `develop`. Two tasks read and maintain that file:
 
 ```bash
