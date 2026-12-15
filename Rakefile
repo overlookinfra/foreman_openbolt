@@ -63,4 +63,9 @@ def tested_foreman_versions
   YAML.load_file(FOREMAN_VERSIONS_FILE)
 end
 
+# Foreman publishes the packages of its develop branch as the nightly release.
+def foreman_package_release(foreman_version)
+  foreman_version == 'develop' ? 'nightly' : foreman_version
+end
+
 task default: :lint

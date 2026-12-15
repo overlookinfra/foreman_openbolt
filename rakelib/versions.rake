@@ -32,7 +32,8 @@ namespace :versions do
   desc 'Print the Foreman versions of the unit and acceptance test matrices'
   task :matrix do
     unit_versions = tested_foreman_versions.keys
-    # The acceptance suite installs Foreman from the packages of a release, which develop does not have.
+    # develop stays out of the acceptance tests until the plugin UI works with PatternFly 6
+    # and the package builds run on EL 10. Remove the exclusion to add its cell.
     acceptance_versions = unit_versions - ['develop']
     outputs = "unit=#{unit_versions.to_json}\nacceptance=#{acceptance_versions.to_json}\n"
     puts outputs

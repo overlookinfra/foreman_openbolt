@@ -118,7 +118,7 @@ def build_foreman_image(foreman_version)
     tag: base_image,
     dockerfile: File.join(ACCEPTANCE_DOCKER_DIR, 'foreman', 'Dockerfile'),
     context: ACCEPTANCE_DOCKER_DIR,
-    build_args: { 'FOREMAN_VERSION' => foreman_version },
+    build_args: { 'FOREMAN_VERSION' => foreman_package_release(foreman_version) },
     platform: 'linux/amd64'
   )
 
@@ -210,7 +210,8 @@ namespace :acceptance do
       Dir.chdir(proxy_dir) do
         Bundler.with_unbundled_env do
           Shell.run(['bundle', 'install'])
-          Shell.run(['bundle', 'exec', 'rake', 'build:rpm'])
+          # The rake tasks of smart_proxy_openbolt also call the develop packages nightly.
+          Shell.run(['env', "FOREMAN_VERSION=#{foreman_package_release(selected_foreman_version)}", 'bundle', 'exec', 'rake', 'build:rpm'])
         end
       end
       FileUtils.cp(Dir.glob(File.join(proxy_dir, 'pkg', 'rubygem-smart_proxy_openbolt-*.rpm')), 'pkg')

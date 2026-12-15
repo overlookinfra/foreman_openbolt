@@ -411,3 +411,7 @@ The GitHub Actions workflows are in [`.github/workflows/`](../.github/workflows)
 1. Add the status to the smart proxy plugin, which is where the statuses come from.
 2. Add it to `STATUSES` and to `COMPLETED_STATUSES` or `RUNNING_STATUSES` in [`TaskJob`](../app/models/foreman_openbolt/task_job.rb).
 3. Add it to the status lists in [`constants.js`](../webpack/src/Components/common/constants.js).
+
+## Follow-up Work
+
+- Acceptance tests on Foreman develop. The plugin UI needs PatternFly 6 support, and the package builds need EL 10.
