@@ -27,6 +27,9 @@ services:
     environment:
       RAILS_ENV: test
       DATABASE_URL: postgresql://foreman:foreman@db:5432/foreman_test
+      # bootsnap 1.27.0 dropped Psych 3, which the image's Ruby 3.0 ships, and
+      # fails on the first YAML file that Foreman loads.
+      DISABLE_BOOTSNAP: '1'
     volumes:
       - ../../..:/opt/foreman_openbolt
     working_dir: /opt/foreman
