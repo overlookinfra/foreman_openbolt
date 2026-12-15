@@ -26,6 +26,7 @@ namespace :test do
         '3.18' => '~> 11.0',
         '3.19' => '~> 12.1.0',
         '5.0' => '~> 13.0',
+        '5.1' => '~> 13.0',
       }[ENV['FOREMAN_BRANCH'].delete_suffix('-stable')]
       plugin_gems = "gem 'foreman_openbolt', path: '/opt/foreman_openbolt'\\n"
       plugin_gems += "gem 'foreman-tasks', '#{foreman_tasks_requirement}'\\n" if foreman_tasks_requirement
