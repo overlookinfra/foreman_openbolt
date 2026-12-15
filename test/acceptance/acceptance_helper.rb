@@ -87,6 +87,7 @@ class AcceptanceTestCase < Test::Unit::TestCase
 
   def launch_task_via_ui(task_name, targets: 'target', params: {})
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
 
     select_first_proxy
@@ -101,6 +102,7 @@ class AcceptanceTestCase < Test::Unit::TestCase
     end
 
     click_button 'Launch Task'
+
     assert_selector 'h1', text: 'Task Execution', wait: 15
   end
 
@@ -124,6 +126,7 @@ class AcceptanceTestCase < Test::Unit::TestCase
   def assert_log_contains(text)
     # Click the "Log Output" tab to see the bolt command and log
     find('.pf-v5-c-tabs__link', text: 'Log Output').click
+
     assert_selector '.pf-v5-c-code-block__code', text: text, wait: 15
   end
 

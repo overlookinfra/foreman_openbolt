@@ -12,18 +12,21 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
       conn.response :json, content_type: /\bjson$/
     end
     resp = anonymous.get('/api/v2/openbolt/jobs')
+
     assert_equal 401, resp.status, resp.body.inspect
   end
 
   def test_wrong_credentials_returns401
     wrong = build_client(ADMIN_USER, 'definitely-not-the-password')
     resp = wrong.get('/api/v2/openbolt/jobs')
+
     assert_equal 401, resp.status, resp.body.inspect
   end
 
   def test_unprivileged_user_is_forbidden_from_jobs
     with_unprivileged_user do |client|
       resp = client.get('/api/v2/openbolt/jobs')
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end
@@ -31,6 +34,7 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
   def test_unprivileged_user_is_forbidden_from_tasks
     with_unprivileged_user do |client|
       resp = client.get("/api/v2/openbolt/smart_proxies/#{smart_proxy_id}/tasks")
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end
@@ -38,6 +42,7 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
   def test_unprivileged_user_is_forbidden_from_reload_tasks
     with_unprivileged_user do |client|
       resp = client.post("/api/v2/openbolt/smart_proxies/#{smart_proxy_id}/tasks/reload")
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end
@@ -45,6 +50,7 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
   def test_unprivileged_user_is_forbidden_from_task_options
     with_unprivileged_user do |client|
       resp = client.get("/api/v2/openbolt/smart_proxies/#{smart_proxy_id}/tasks/options")
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end
@@ -56,6 +62,7 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
         task_name: 'acceptance::noop_task',
         targets: 'target1.example.com',
         parameters: {})
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end
@@ -67,6 +74,7 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
 
     with_unprivileged_user do |client|
       resp = client.get("/api/v2/openbolt/jobs/#{job_id}/status")
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end
@@ -76,6 +84,7 @@ class ApiAuthnAuthzTest < ApiAcceptanceTestCase
 
     with_unprivileged_user do |client|
       resp = client.get("/api/v2/openbolt/jobs/#{job_id}/result")
+
       assert_equal 403, resp.status, resp.body.inspect
     end
   end

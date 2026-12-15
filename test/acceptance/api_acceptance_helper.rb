@@ -67,6 +67,7 @@ class ApiAcceptanceTestCase < Test::Unit::TestCase
       targets: targets,
       parameters: params,
       options: { 'host-key-check' => false, 'user' => 'openbolt', 'private-key' => '/opt/foreman-proxy/.ssh/id_rsa' })
+
     assert_equal 201, launch_resp.status,
       "launch_task failed (#{launch_resp.status}): #{launch_resp.body.inspect}"
     job_id = launch_resp.body['job_id']
@@ -75,6 +76,7 @@ class ApiAcceptanceTestCase < Test::Unit::TestCase
     deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
     loop do
       status_resp = @api.get("/api/v2/openbolt/jobs/#{job_id}/status")
+
       assert_equal 200, status_resp.status,
         "status poll failed (#{status_resp.status}): #{status_resp.body.inspect}"
       status = status_resp.body['status']
@@ -100,6 +102,7 @@ class ApiAcceptanceTestCase < Test::Unit::TestCase
         admin: false,
         roles: [],
       })
+
     assert_equal 201, resp.status,
       "user creation failed (#{resp.status}): #{resp.body.inspect}"
     user_id = resp.body['id']

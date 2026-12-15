@@ -9,16 +9,19 @@ class SshOptionsTest < AcceptanceTestCase
     super
     foreman_login
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
   end
 
   def test_default_user_passed_to_bolt
     select_hosts_via_search('target1')
+
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::echo', from: 'task-name-input'
     fill_in 'param_message', with: 'user test'
     click_button 'Launch Task'
+
     assert_selector 'h1', text: 'Task Execution', wait: 15
 
     assert_task_completed
@@ -28,12 +31,14 @@ class SshOptionsTest < AcceptanceTestCase
 
   def test_user_override_passed_to_bolt
     select_hosts_via_search('target1')
+
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::echo', from: 'task-name-input'
     fill_in 'param_message', with: 'override test'
 
     set_openbolt_option('user', 'root')
     click_button 'Launch Task'
+
     assert_selector 'h1', text: 'Task Execution', wait: 15
 
     # Task may fail because root doesn't have the SSH key, but the
@@ -44,6 +49,7 @@ class SshOptionsTest < AcceptanceTestCase
 
   def test_host_key_check_false_passed_to_bolt
     select_hosts_via_search('target1')
+
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::noop_task', from: 'task-name-input'
 
@@ -53,6 +59,7 @@ class SshOptionsTest < AcceptanceTestCase
 
     set_openbolt_option('host-key-check', false)
     click_button 'Launch Task'
+
     assert_selector 'h1', text: 'Task Execution', wait: 15
 
     assert_task_completed
@@ -61,6 +68,7 @@ class SshOptionsTest < AcceptanceTestCase
 
   def test_verbose_flag_passed_to_bolt
     select_hosts_via_search('target1')
+
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::noop_task', from: 'task-name-input'
 
@@ -69,6 +77,7 @@ class SshOptionsTest < AcceptanceTestCase
 
     set_openbolt_option('verbose', true)
     click_button 'Launch Task'
+
     assert_selector 'h1', text: 'Task Execution', wait: 15
 
     assert_task_completed

@@ -6,6 +6,7 @@ plugins:
   - rubocop-performance
   - rubocop-rails
   - rubocop-rake
+  - rubocop-minitest
 
 AllCops:
   TargetRubyVersion: 3.0

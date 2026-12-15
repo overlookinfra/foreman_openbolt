@@ -10,10 +10,13 @@ class ParameterTableTest < AcceptanceTestCase
     super
     foreman_login
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
+
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::complex_params', from: 'task-name-input'
+
     assert_selector '#param_required_string', wait: 10
   end
 

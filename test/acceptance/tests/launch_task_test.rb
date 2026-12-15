@@ -21,6 +21,7 @@ class LaunchTaskTest < AcceptanceTestCase
 
   def test_noop_task_succeeds
     launch_task_via_ui('acceptance::noop_task')
+
     assert_task_completed
     assert_result_has_content
   end
@@ -41,6 +42,7 @@ class LaunchTaskTest < AcceptanceTestCase
 
   def test_slow_task_transitions_through_running
     launch_task_via_ui('acceptance::slow_task', params: { 'seconds' => '8' })
+
     assert_selector '.pf-v5-c-label', text: /Running/i, wait: 30
     assert_task_completed
     assert_result_has_content
@@ -48,38 +50,45 @@ class LaunchTaskTest < AcceptanceTestCase
 
   def test_failing_task_shows_failure_with_error_detail
     launch_task_via_ui('acceptance::failing_task')
+
     assert_task_failed
     assert_result_contains 'This task always fails'
   end
 
   def test_run_another_task_navigates_back
     launch_task_via_ui('acceptance::noop_task')
+
     assert_task_completed
     click_button 'Run Another Task'
+
     assert_selector 'h1', text: 'Launch OpenBolt Task', wait: 15
   end
 
   def test_launch_button_disabled_until_all_selections_made
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
 
     # No selections at all
-    assert find('button', text: /Launch Task/).disabled?,
+    assert_predicate find('button', text: /Launch Task/), :disabled?,
       'Expected Launch Task disabled with no selections'
 
     # Proxy only
     select_first_proxy
+
     assert_selector '#task-name-input option', minimum: 2, wait: 15
-    assert find('button', text: /Launch Task/).disabled?,
+    assert_predicate find('button', text: /Launch Task/), :disabled?,
       'Expected Launch Task disabled with only proxy selected'
 
     # Proxy + task, no targets
     select 'acceptance::noop_task', from: 'task-name-input'
-    assert find('button', text: /Launch Task/).disabled?,
+
+    assert_predicate find('button', text: /Launch Task/), :disabled?,
       'Expected Launch Task disabled with no targets'
 
     # Proxy + task + targets — button enables
     select_hosts_via_search('target1')
+
     assert_selector 'button:not([disabled])', text: /Launch Task/, wait: 10
   end
 

@@ -11,6 +11,7 @@ class ErrorHandlingTest < AcceptanceTestCase
 
   def test_launch_button_disabled_with_no_matching_hosts
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
     select_hosts_via_search('nonexistent.example.com')
@@ -23,6 +24,7 @@ class ErrorHandlingTest < AcceptanceTestCase
 
   def test_failing_task_shows_error_in_result
     launch_task_via_ui('acceptance::failing_task')
+
     assert_task_failed
     assert_result_contains 'This task always fails'
   end

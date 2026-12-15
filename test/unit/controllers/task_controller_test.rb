@@ -23,19 +23,23 @@ class TaskControllerTest < ActionController::TestCase
         .to_return(status: 200, body: tasks.to_json, headers: { 'Content-Type' => 'application/json' })
 
       get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
       assert_equal tasks, JSON.parse(response.body)
     end
 
     test 'returns error when smart_proxy_id is missing' do
       get :tasks, session: @session
+
       assert_response :bad_request
       body = JSON.parse(response.body)
+
       assert_match(/Smart Proxy ID is required/, body['error']['message'])
     end
 
     test 'returns error when proxy not found' do
       get :tasks, params: { smart_proxy_id: -1 }, session: @session
+
       assert_response :not_found
     end
 
@@ -44,6 +48,7 @@ class TaskControllerTest < ActionController::TestCase
 
       # Transport failures wrap as ProxyException and render 502.
       get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :bad_gateway
     end
   end
@@ -55,6 +60,7 @@ class TaskControllerTest < ActionController::TestCase
         .to_return(status: 200, body: tasks.to_json, headers: { 'Content-Type' => 'application/json' })
 
       post :reload_tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
       assert_equal tasks, JSON.parse(response.body)
     end
@@ -82,6 +88,7 @@ class TaskControllerTest < ActionController::TestCase
 
       assert_response :success
       body = JSON.parse(response.body)
+
       assert_equal 'launched-job-1', body['job_id']
       assert_equal 'task', body['kind']
     end
@@ -112,6 +119,7 @@ class TaskControllerTest < ActionController::TestCase
       end
 
       job = ForemanOpenbolt::TaskJob.last
+
       assert_equal 'mymod::install', job.task_name
       assert_equal %w[host1.example.com host2.example.com], job.targets
       assert_equal 'pending', job.status
@@ -119,12 +127,14 @@ class TaskControllerTest < ActionController::TestCase
 
     test 'returns error when task_name is missing' do
       post :launch_task, params: { smart_proxy_id: @proxy.id, targets: 'host1' }, session: @session
+
       assert_response :bad_request
       assert_match(/Task name and targets cannot be empty/, JSON.parse(response.body)['error']['message'])
     end
 
     test 'returns error when targets is missing' do
       post :launch_task, params: { smart_proxy_id: @proxy.id, task_name: 'test::task' }, session: @session
+
       assert_response :bad_request
       assert_match(/Task name and targets cannot be empty/, JSON.parse(response.body)['error']['message'])
     end
@@ -139,6 +149,7 @@ class TaskControllerTest < ActionController::TestCase
         task_name: 'missing::task',
         targets: 'host1',
       }, session: @session
+
       assert_response :bad_request
       assert_match(/Task execution failed/, JSON.parse(response.body)['error']['message'])
     end
@@ -153,6 +164,7 @@ class TaskControllerTest < ActionController::TestCase
         task_name: 'mymod::install',
         targets: 'host1',
       }, session: @session
+
       assert_response :bad_gateway
       assert_match(/Smart Proxy error/, JSON.parse(response.body)['error']['message'])
     end
@@ -167,6 +179,7 @@ class TaskControllerTest < ActionController::TestCase
         task_name: 'test::task',
         targets: 'host1',
       }, session: @session
+
       assert_response :bad_request
       assert_match(/No job ID returned/, JSON.parse(response.body)['error']['message'])
     end
@@ -177,6 +190,7 @@ class TaskControllerTest < ActionController::TestCase
         task_name: '   ',
         targets: '   ',
       }, session: @session
+
       assert_response :bad_request
       assert_match(/Task name and targets cannot be empty/,
         JSON.parse(response.body)['error']['message'])
@@ -195,6 +209,7 @@ class TaskControllerTest < ActionController::TestCase
 
       assert_response :internal_server_error
       body = JSON.parse(response.body)
+
       assert_match(/launched-job-1/, body['error']['message'])
       assert_match(/could not.*record/i, body['error']['message'])
     end
@@ -210,6 +225,7 @@ class TaskControllerTest < ActionController::TestCase
 
       assert_response :internal_server_error
       body = JSON.parse(response.body)
+
       assert_match(/launched-job-1/, body['error']['message'])
       assert_match(/background polling could not be scheduled/i, body['error']['message'])
     end
@@ -220,9 +236,11 @@ class TaskControllerTest < ActionController::TestCase
       job = FactoryBot.create(:task_job, :running, smart_proxy: @proxy)
 
       get :job_status, params: { job_id: job.job_id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 'running', body['status']
       assert_equal job.task_name, body['name']
       assert_equal job.targets, body['targets']
@@ -233,11 +251,13 @@ class TaskControllerTest < ActionController::TestCase
 
     test 'returns error when job_id is missing' do
       get :job_status, session: @session
+
       assert_response :bad_request
     end
 
     test 'returns not_found when job does not exist' do
       get :job_status, params: { job_id: 'nonexistent' }, session: @session
+
       assert_response :not_found
     end
   end
@@ -248,9 +268,11 @@ class TaskControllerTest < ActionController::TestCase
       job = FactoryBot.create(:task_job, :success, smart_proxy: @proxy)
 
       get :job_result, params: { job_id: job.job_id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 'success', body['status']
       assert_equal job.result, body['value']
       assert_equal job.log, body['log']
@@ -260,6 +282,7 @@ class TaskControllerTest < ActionController::TestCase
 
     test 'returns not_found when job does not exist' do
       get :job_result, params: { job_id: 'nonexistent' }, session: @session
+
       assert_response :not_found
     end
   end
@@ -293,6 +316,7 @@ class TaskControllerTest < ActionController::TestCase
       end
 
       job = ForemanOpenbolt::TaskJob.find_by(job_id: 'encrypted-job-1')
+
       assert_equal '*****', job.openbolt_options['password']
       assert_equal 'ssh', job.openbolt_options['transport']
     end
@@ -319,6 +343,7 @@ class TaskControllerTest < ActionController::TestCase
 
       assert_response :success
       job = ForemanOpenbolt::TaskJob.find_by(job_id: 'encrypted-job-1')
+
       assert_equal 'ssh', job.openbolt_options['transport']
       assert_equal 'admin', job.openbolt_options['user']
     end
@@ -338,9 +363,11 @@ class TaskControllerTest < ActionController::TestCase
         .to_return(status: 200, body: proxy_options.to_json, headers: { 'Content-Type' => 'application/json' })
 
       get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 'winrm', body['transport']['default']
       assert_equal 'admin', body['user']['default']
       assert_equal false, body['verbose']['default']
@@ -356,9 +383,11 @@ class TaskControllerTest < ActionController::TestCase
         .to_return(status: 200, body: proxy_options.to_json, headers: { 'Content-Type' => 'application/json' })
 
       get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal '[Use saved encrypted default]', body['password']['default']
     end
 
@@ -374,6 +403,7 @@ class TaskControllerTest < ActionController::TestCase
           headers: { 'Content-Type' => 'application/json' })
 
       get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
@@ -392,9 +422,11 @@ class TaskControllerTest < ActionController::TestCase
           headers: { 'Content-Type' => 'application/json' })
 
       get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_not body['password'].key?('default'),
         "expected 'password' to have no 'default' key when the setting is empty"
     end
@@ -441,9 +473,11 @@ class TaskControllerTest < ActionController::TestCase
           headers: { 'Content-Type' => 'application/json' })
 
       get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 'shell', body['choria-task-agent']['default']
       assert_equal '/etc/choria/client.conf', body['choria-config-file']['default']
       assert_equal 'primary.example.com', body['choria-mcollective-certname']['default']
@@ -465,9 +499,11 @@ class TaskControllerTest < ActionController::TestCase
           headers: { 'Content-Type' => 'application/json' })
 
       get :task_options, params: { smart_proxy_id: @proxy.id }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 'bolt_tasks', body['choria-task-agent']['default']
       assert_not body['choria-config-file'].key?('default')
       assert_not body['choria-mcollective-certname'].key?('default')
@@ -482,9 +518,11 @@ class TaskControllerTest < ActionController::TestCase
       3.times { FactoryBot.create(:task_job, smart_proxy: @proxy) }
 
       get :jobs, params: { page: 1, per_page: 2 }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 2, body['results'].length
       assert_equal 3, body['total']
       assert_equal 1, body['page']
@@ -494,41 +532,51 @@ class TaskControllerTest < ActionController::TestCase
 
     test 'caps per_page at 100' do
       get :jobs, params: { per_page: 200 }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 100, body['per_page']
     end
 
     test 'defaults per_page to 20' do
       get :jobs, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 20, body['per_page']
     end
 
     test 'floors per_page at 1 when zero is requested' do
       get :jobs, params: { per_page: 0 }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 1, body['per_page']
     end
 
     test 'floors per_page at 1 when a negative value is requested' do
       get :jobs, params: { per_page: -5 }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 1, body['per_page']
     end
 
     test 'floors page at 1 when zero is requested' do
       get :jobs, params: { page: 0 }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 1, body['page']
     end
 
@@ -536,9 +584,11 @@ class TaskControllerTest < ActionController::TestCase
       4.times { FactoryBot.create(:task_job, smart_proxy: @proxy) }
 
       get :jobs, params: { per_page: 'all' }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal 4, body['results'].length
       assert_equal 4, body['per_page']
     end
@@ -547,9 +597,11 @@ class TaskControllerTest < ActionController::TestCase
       # Guards against will_paginate rejecting per_page: 0 when the table
       # is empty. paginated_task_jobs floors the count at 1.
       get :jobs, params: { per_page: 'all' }, session: @session
+
       assert_response :success
 
       body = JSON.parse(response.body)
+
       assert_equal [], body['results']
       assert_equal 0, body['total']
     end
@@ -560,9 +612,11 @@ class TaskControllerTest < ActionController::TestCase
       ForemanOpenbolt::TaskJob.stubs(:includes).raises(StandardError, 'secret internals')
 
       get :jobs, session: @session
+
       assert_response :internal_server_error
 
       body = JSON.parse(response.body)
+
       assert_equal 'Internal server error', body['error']['message']
       assert_no_match(/secret internals/, response.body)
     end
@@ -578,6 +632,7 @@ class TaskControllerTest < ActionController::TestCase
         task_name: 'mymod::install',
         targets: 'host1.example.com',
       }, session: set_session_user(unprivileged)
+
       assert_response :forbidden
     end
   end

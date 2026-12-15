@@ -9,6 +9,7 @@ class TransportOptionsTest < AcceptanceTestCase
     super
     foreman_login
     visit '/foreman_openbolt/page_launch_task'
+
     assert_selector '#smart-proxy-input', wait: 15
     select_first_proxy
   end
@@ -31,6 +32,7 @@ class TransportOptionsTest < AcceptanceTestCase
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::echo', from: 'task-name-input'
     message = find_by_id('param_message', wait: 10)
+
     assert_equal 'text', message['type']
     assert_equal '', message.value
   end
@@ -59,6 +61,7 @@ class TransportOptionsTest < AcceptanceTestCase
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::target_conditional', from: 'task-name-input'
     succeed_on = find_by_id('param_succeed_on', wait: 10)
+
     assert_equal 'text', succeed_on['type']
     assert_equal '', succeed_on.value
   end
@@ -67,9 +70,11 @@ class TransportOptionsTest < AcceptanceTestCase
     assert_selector '#task-name-input option', minimum: 2, wait: 15
 
     select 'acceptance::echo', from: 'task-name-input'
+
     assert_equal '', find_by_id('param_message', wait: 10).value
 
     select 'acceptance::slow_task', from: 'task-name-input'
+
     assert_no_selector '#param_message', wait: 5
     # Asserting the seconds default of 5 (not just field presence)
     # proves the new task's metadata loaded rather than stale state.
@@ -79,6 +84,7 @@ class TransportOptionsTest < AcceptanceTestCase
   def test_deselecting_proxy_clears_task_selection_and_parameters
     assert_selector '#task-name-input option', minimum: 2, wait: 15
     select 'acceptance::echo', from: 'task-name-input'
+
     assert_selector '#param_message', wait: 10
 
     # Deselect by choosing the placeholder option (value="")
@@ -95,8 +101,10 @@ class TransportOptionsTest < AcceptanceTestCase
     # The transport OpenBolt option has type ["ssh", "winrm", "choria"]
     # and ParameterField renders array-typed values as a <select>.
     field = find_by_id('param_transport', wait: 10)
+
     assert_equal 'select', field.tag_name
     option_values = all('#param_transport option').map(&:value)
+
     assert_equal %w[ssh winrm choria], option_values
     assert_equal 'ssh', field.value
   end
@@ -110,11 +118,13 @@ class TransportOptionsTest < AcceptanceTestCase
     # Switching transport to winrm should hide options whose metadata
     # tags them as ssh-only (OpenBoltOptionsSection filters by transport).
     select 'winrm', from: 'param_transport'
+
     assert_no_selector '#param_host-key-check', wait: 10
     assert_no_selector '#param_private-key', wait: 10
 
     # Switching back restores them
     select 'ssh', from: 'param_transport'
+
     assert_selector '#param_host-key-check', wait: 10
     assert_selector '#param_private-key', wait: 10
   end
@@ -129,6 +139,7 @@ class TransportOptionsTest < AcceptanceTestCase
     # Switching transport to choria should hide ssh-only options and reveal
     # choria-tagged options (OpenBoltOptionsSection filters by transport).
     select 'choria', from: 'param_transport'
+
     assert_no_selector '#param_host-key-check', wait: 10
     assert_no_selector '#param_private-key', wait: 10
     assert_no_selector '#param_run-as', wait: 10
@@ -144,6 +155,7 @@ class TransportOptionsTest < AcceptanceTestCase
     # mismatch with engine.rb's CHORIA_TASK_AGENTS collection shown on the
     # Settings page) would only surface at task launch time otherwise.
     task_agent = find_by_id('param_choria-task-agent', wait: 10)
+
     assert_equal 'select', task_agent.tag_name
     assert_equal %w[bolt_tasks shell], all('#param_choria-task-agent option').map(&:value)
     assert_equal 'bolt_tasks', task_agent.value
@@ -152,6 +164,7 @@ class TransportOptionsTest < AcceptanceTestCase
     # Includes the select-type field so a future regression that special-cases
     # selects in the transport filter would be caught here.
     select 'ssh', from: 'param_transport'
+
     assert_selector '#param_host-key-check', wait: 10
     assert_selector '#param_private-key', wait: 10
     assert_no_selector '#param_choria-config-file', wait: 10
