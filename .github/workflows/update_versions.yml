@@ -1,0 +1,40 @@
+---
+name: Update Tested Versions
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  update_versions:
+    name: Update Tested Versions
+    runs-on: ubuntu-24.04
+    if: github.repository_owner == 'overlookinfra'
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
+        with:
+          ruby-version: 'ruby'
+          bundler-cache: true
+
+      - name: Update the tested versions
+        run: bundle exec rake versions:update
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          commit-message: "Update the tested Foreman versions"
+          branch: "update-tested-versions"
+          delete-branch: true
+          title: "Update the tested Foreman versions"
+          body: |
+            `rake versions:update` found a change in the active Foreman versions, in the foreman-tasks series that foreman-packaging ships, or in the newest foreman-tasks release. The develop cell of the unit tests covers a raised foreman-tasks bound.

@@ -354,6 +354,7 @@ The rake tasks for development are in [`rakelib/`](../rakelib):
 | `build.rake` | `build:gem`, `build:rpm`, and `build:deb` |
 | `changelog.rake` | `changelog` |
 | `backport.rake` | `backport`, which copies the package updates to the release branches of foreman-packaging |
+| `versions.rake` | `versions:matrix` and `versions:update` |
 
 The `FOREMAN_VERSION` environment variable selects the Foreman version for the unit tests and the acceptance tests.
 
@@ -365,6 +366,7 @@ The GitHub Actions workflows are in [`.github/workflows/`](../.github/workflows)
 | `acceptance.yml` | On request | The acceptance tests. |
 | `build.yml` | On request | The RPM and DEB packages. |
 | `prepare_release.yml`, `release.yml` | On request | The release. See [Releasing](releasing.md). |
+| `update_versions.yml` | Daily and on request | A pull request that updates `test/foreman_versions.yml` and the foreman-tasks bound in the gemspec. |
 
 ## Where to Make Common Changes
 

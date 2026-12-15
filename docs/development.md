@@ -32,7 +32,12 @@ Set `FOREMAN_VERSION` to test against a specific Foreman version (default: the l
 FOREMAN_VERSION=5.0 bundle exec rake test:unit:up
 ```
 
-CI runs the unit tests on every Foreman version in `test/foreman_versions.yml` and the acceptance tests on every version except `develop`.
+CI runs the unit tests on every Foreman version in `test/foreman_versions.yml` and the acceptance tests on every version except `develop`. Two tasks read and maintain that file:
+
+```bash
+bundle exec rake versions:matrix  # Print the unit and acceptance test matrices for CI
+bundle exec rake versions:update  # Rewrite the file from the active Foreman releases and raise the foreman-tasks bound in the gemspec
+```
 
 ## Acceptance Tests
 
