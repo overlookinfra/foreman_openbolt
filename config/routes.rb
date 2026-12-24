@@ -5,17 +5,6 @@ ForemanOpenbolt::Engine.routes.draw do
   get 'page_launch_task', to: 'task#page_launch_task', as: :page_launch_task
   get 'page_task_execution', to: 'task#page_task_execution', as: :page_task_execution
   get 'page_task_history', to: 'task#page_task_history', as: :page_task_history
-
-  # API endpoints
-  get 'fetch_tasks', to: 'task#tasks'
-  post 'reload_tasks', to: 'task#reload_tasks'
-  get 'fetch_openbolt_options', to: 'task#task_options'
-  post 'launch_task', to: 'task#launch_task'
-  get 'job_status', to: 'task#job_status'
-  get 'job_result', to: 'task#job_result'
-
-  # Task job management endpoints
-  get 'fetch_task_history', to: 'task#jobs'
 end
 
 Foreman::Application.routes.draw do
