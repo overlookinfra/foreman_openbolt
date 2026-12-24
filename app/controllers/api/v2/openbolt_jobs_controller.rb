@@ -2,9 +2,8 @@
 
 module Api
   module V2
-    class OpenboltJobsController < Api::V2::BaseController
-      include Api::Version2
-      include ForemanOpenbolt::Jobs
+    class OpenboltJobsController < Api::V2::OpenboltBaseController
+      before_action :load_task_job, only: [:job_status, :job_result]
 
       resource_description do
         resource_id 'openbolt_jobs'
@@ -45,14 +44,21 @@ module Api
         end
       end
       def jobs
-        super
+        paginated = paginated_task_jobs(per_page_param: params[:per_page], page: params[:page])
+
+        render json: {
+          total: paginated.total_entries,
+          page: paginated.current_page,
+          per_page: paginated.per_page,
+          results: paginated.map { |job| task_job_status(job) },
+        }
       end
 
       api :GET, '/jobs/:job_id/status', N_('Get the current status of an OpenBolt job')
       param :job_id, :identifier, required: true, desc: N_('Proxy-issued job ID returned by /launch/task')
       returns :job, code: 200, desc: N_('Current status of the job')
       def job_status
-        super
+        render json: task_job_status(@task_job)
       end
 
       api :GET, '/jobs/:job_id/result',
@@ -71,7 +77,63 @@ module Api
         property :log, String, allow_nil: true, desc: N_('Output log of the run')
       end
       def job_result
-        super
+        render json: task_job_result(@task_job)
+      end
+
+      private
+
+      def load_task_job
+        job_id = params[:job_id]
+        if job_id.blank?
+          render_json_error('Job ID is required', :bad_request)
+          return
+        end
+        @task_job = ForemanOpenbolt::TaskJob.find_by(job_id: job_id)
+        logger.debug { "TaskJob lookup #{job_id.inspect}: #{@task_job ? @task_job.status : 'not found'}" }
+        return if @task_job
+        render_json_error("Job #{job_id} not found", :not_found)
+      end
+
+      def task_job_status(task_job)
+        {
+          job_id: task_job.job_id,
+          kind: task_job.kind,
+          status: task_job.status,
+          submitted_at: task_job.submitted_at,
+          completed_at: task_job.completed_at,
+          duration: task_job.duration,
+          name: task_job.task_name,
+          description: task_job.task_description,
+          parameters: task_job.task_parameters,
+          targets: task_job.targets,
+          host_groups: task_job.host_groups,
+          smart_proxy: {
+            id: task_job.smart_proxy_id,
+            name: task_job.smart_proxy&.name || '(unknown)',
+          },
+        }
+      end
+
+      def task_job_result(task_job)
+        {
+          kind: task_job.kind,
+          status: task_job.status,
+          command: task_job.command,
+          value: task_job.result,
+          log: task_job.log,
+        }
+      end
+
+      def paginated_task_jobs(per_page_param:, page:)
+        page = [page.to_i, 1].max
+        per_page = if per_page_param == 'all'
+                     [ForemanOpenbolt::TaskJob.count, 1].max
+                   elsif per_page_param.present?
+                     per_page_param.to_i.clamp(1, 100)
+                   else
+                     20
+                   end
+        ForemanOpenbolt::TaskJob.includes(:smart_proxy).recent.paginate(page: page, per_page: per_page)
       end
     end
   end
