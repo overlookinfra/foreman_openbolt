@@ -7,18 +7,13 @@ module ForemanOpenbolt
   module Common
     extend ActiveSupport::Concern
 
-    class LaunchError < StandardError; end
-
-    # The proxy accepted the task but Foreman could not record or track it.
-    class PartialLaunchError < StandardError; end
-
     included do
-      rescue_from ForemanOpenbolt::Common::LaunchError do |error|
+      rescue_from ForemanOpenbolt::JobLauncher::LaunchError do |error|
         logger.warn("OpenBolt #{openbolt_surface} launch failed: #{error.class}: #{error.message}")
         render_json_error(error.message, :bad_request)
       end
 
-      rescue_from ForemanOpenbolt::Common::PartialLaunchError do |error|
+      rescue_from ForemanOpenbolt::JobLauncher::PartialLaunchError do |error|
         Foreman::Logging.exception("OpenBolt #{openbolt_surface} partial launch failure: #{error.message}", error)
         render_json_error(error.message, :internal_server_error)
       end
