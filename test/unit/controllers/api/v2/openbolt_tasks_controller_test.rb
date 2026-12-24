@@ -200,6 +200,22 @@ module Api
             }, session: @session
           end
           assert_response :bad_request
+          assert_match(/No job ID returned/, JSON.parse(response.body)['error']['message'])
+        end
+
+        test 'returns bad_gateway when proxy returns invalid JSON' do
+          stub_request(:post, "#{@proxy.url}/openbolt/launch/task")
+            .to_return(status: 200, body: 'not valid json',
+              headers: { 'Content-Type' => 'application/json' })
+
+          post :launch_task, params: {
+            smart_proxy_id: @proxy.id,
+            task_name: 'mymod::install',
+            targets: 'host1',
+          }, session: @session
+
+          assert_response :bad_gateway
+          assert_match(/Smart Proxy error/, JSON.parse(response.body)['error']['message'])
         end
 
         test 'returns bad_request when smart_proxy_id is missing' do

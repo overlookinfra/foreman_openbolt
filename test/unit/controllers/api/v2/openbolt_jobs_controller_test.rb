@@ -175,6 +175,15 @@ module Api
           assert_equal job.task_name, body['name']
           assert_equal job.targets, body['targets']
           assert_equal @proxy.id, body['smart_proxy']['id']
+          assert_equal @proxy.name, body['smart_proxy']['name']
+        end
+
+        # The path /jobs/%20/status reaches the action with a blank job ID.
+        test 'returns bad_request when job_id is blank' do
+          get :job_status, params: { job_id: ' ' }, session: @session
+
+          assert_response :bad_request
+          assert_match(/Job ID is required/, JSON.parse(response.body)['error']['message'])
         end
 
         test 'returns not_found when job does not exist' do
