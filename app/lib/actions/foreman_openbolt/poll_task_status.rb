@@ -119,7 +119,14 @@ module Actions
           if completed_status?(new_status)
             result = api.job_result(job_id: job_id)
 
-            task_job.update_from_proxy_result!(result) if result.present?
+            if result.present?
+              task_job.update_from_proxy_result!(result)
+              # The cleanup deletes the result on the smart proxy, so it has to
+              # start after the save is committed. A start inside the transaction
+              # could delete a result that Foreman then fails to store.
+              result_stored = task_job.saved_change_to_result? || task_job.saved_change_to_log?
+              schedule_cleanup(task_job) if result_stored && task_job.completed?
+            end
             # Fallback for a blank or statusless result body, so the row
             # never finishes stuck as running.
             task_job.update!(status: new_status) unless task_job.completed?
@@ -186,6 +193,17 @@ module Actions
         parts = ["job #{input[:job_id]} on #{proxy_name}"]
         parts << "task: #{task_name}" if task_name
         parts.join(', ')
+      end
+
+      private
+
+      def schedule_cleanup(task_job)
+        ::ForemanTasks.async_task(::Actions::ForemanOpenbolt::CleanupProxyArtifacts,
+          task_job.smart_proxy_id,
+          task_job.job_id)
+        log("Scheduled cleanup for job #{task_job.job_id} on proxy #{task_job.smart_proxy_id}")
+      rescue StandardError => e
+        exception("Failed to schedule cleanup for job #{task_job.job_id}", e)
       end
     end
   end

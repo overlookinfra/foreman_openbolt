@@ -196,45 +196,6 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
 
       assert_nil job.completed_at
     end
-
-    test 'cleanup_proxy_artifacts schedules Dynflow action when result is saved' do
-      job = FactoryBot.create(:task_job, status: 'success', completed_at: Time.current)
-      ForemanTasks.expects(:async_task).with(
-        ::Actions::ForemanOpenbolt::CleanupProxyArtifacts,
-        job.smart_proxy_id,
-        job.job_id
-      )
-
-      job.update!(result: { 'items' => [] })
-    end
-
-    test 'cleanup_proxy_artifacts does not schedule cleanup for running jobs' do
-      job = FactoryBot.create(:task_job, status: 'running')
-      ForemanTasks.expects(:async_task).never
-
-      job.update!(result: { 'items' => [] })
-    end
-
-    test 'cleanup_proxy_artifacts does not raise when scheduling fails' do
-      job = FactoryBot.create(:task_job, status: 'success', completed_at: Time.current)
-      ForemanTasks.expects(:async_task).raises(StandardError, 'Dynflow unavailable')
-
-      assert_nothing_raised do
-        job.update!(result: { 'items' => [] })
-      end
-      assert_equal({ 'items' => [] }, job.reload.result)
-    end
-
-    test 'cleanup_proxy_artifacts schedules Dynflow action when log is saved without result' do
-      job = FactoryBot.create(:task_job, status: 'success', completed_at: Time.current)
-      ForemanTasks.expects(:async_task).with(
-        ::Actions::ForemanOpenbolt::CleanupProxyArtifacts,
-        job.smart_proxy_id,
-        job.job_id
-      )
-
-      job.update!(log: 'task finished')
-    end
   end
 
   context 'create_from_execution!' do
@@ -267,7 +228,6 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
   context 'update_from_proxy_result!' do
     setup do
       @job = FactoryBot.create(:task_job, status: 'running')
-      ForemanTasks.stubs(:async_task)
     end
 
     test 'updates status, command, result, and log from proxy result' do
