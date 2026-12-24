@@ -23,7 +23,7 @@ module ForemanOpenbolt
     end
 
     def task_options
-      render json: openbolt_options_with_defaults
+      render json: ForemanOpenbolt::OptionDefaults.add_to(@openbolt_api.openbolt_options)
     end
 
     def launch_task
@@ -49,7 +49,7 @@ module ForemanOpenbolt
       host_groups = host_groups.to_s.strip
       raise ForemanOpenbolt::Common::LaunchError, 'Task name and targets cannot be empty' if task_name.empty? || targets.empty?
 
-      merged_options = merge_encrypted_defaults(options)
+      merged_options = ForemanOpenbolt::OptionDefaults.merge_encrypted(options)
 
       logger.info { "Launching OpenBolt task '#{task_name}' on targets '#{targets}' via proxy #{smart_proxy.name}" }
 
@@ -96,7 +96,7 @@ module ForemanOpenbolt
           targets: targets.split(',').map(&:strip),
           host_groups: host_groups.split(',').map(&:strip),
           parameters: parameters,
-          options: scrub_options_for_storage(merged_options),
+          options: ForemanOpenbolt::OptionDefaults.scrub_for_storage(merged_options),
           job_id: job_id
         )
       rescue StandardError => e

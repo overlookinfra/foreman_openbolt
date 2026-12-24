@@ -7,13 +7,7 @@ module ForemanOpenbolt
   module Common
     extend ActiveSupport::Concern
 
-    ENCRYPTED_PLACEHOLDER = '[Use saved encrypted default]'
-    REDACTED_PLACEHOLDER = '*****'
-
     class LaunchError < StandardError; end
-
-    # The caller sent the encrypted placeholder for an option with no saved setting.
-    class MissingEncryptedDefault < StandardError; end
 
     # The proxy accepted the task but Foreman could not record or track it.
     class PartialLaunchError < StandardError; end
@@ -34,7 +28,7 @@ module ForemanOpenbolt
         render_json_error("Smart Proxy error: #{error.message}", :bad_gateway)
       end
 
-      rescue_from ForemanOpenbolt::Common::MissingEncryptedDefault do |error|
+      rescue_from ForemanOpenbolt::OptionDefaults::MissingEncryptedDefault do |error|
         logger.warn("OpenBolt #{openbolt_surface} missing encrypted default failure: #{error.message}")
         render_json_error(error.message, :bad_request)
       end
@@ -42,55 +36,6 @@ module ForemanOpenbolt
 
     def openbolt_surface
       self.class.name.start_with?('Api::') ? 'API' : 'UI'
-    end
-
-    def openbolt_settings
-      @openbolt_settings ||= Foreman.settings.category_settings(:openbolt).values
-    end
-
-    def merge_encrypted_defaults(options)
-      merged = options.dup
-      merged.each do |key, value|
-        next unless value == ENCRYPTED_PLACEHOLDER
-
-        saved = Setting["openbolt_#{key}"]
-        if saved.nil? || saved.to_s.empty?
-          raise MissingEncryptedDefault,
-            "No saved value for encrypted option '#{key}'. Configure it on the Foreman Settings page or provide a value."
-        end
-        merged[key] = saved
-      end
-      merged
-    end
-
-    def scrub_options_for_storage(options)
-      scrubbed = options.dup
-      openbolt_settings.select(&:encrypted?).each do |setting|
-        option_name = setting.name.sub(/^openbolt_/, '')
-        scrubbed[option_name] = REDACTED_PLACEHOLDER if scrubbed.key?(option_name)
-      end
-      scrubbed
-    end
-
-    def openbolt_options_with_defaults
-      options = @openbolt_api.openbolt_options
-
-      defaults = {}
-      openbolt_settings.each do |setting|
-        key = setting.name.sub(/^openbolt_/, '')
-        if setting.encrypted?
-          defaults[key] = ENCRYPTED_PLACEHOLDER unless setting.value.to_s.empty?
-        elsif !setting.value.to_s.empty?
-          defaults[key] = setting.value
-        end
-      end
-
-      result = {}
-      options.each do |name, meta|
-        result[name] = meta.dup
-        result[name]['default'] = defaults[name] if defaults.key?(name)
-      end
-      result
     end
 
     # before_action helpers shared by UI and API controllers
