@@ -19,22 +19,6 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
         assert_not job.completed?, "Expected completed? to be false for status '#{status}'"
       end
     end
-
-    test 'running? returns true for running statuses' do
-      ForemanOpenbolt::TaskJob::RUNNING_STATUSES.each do |status|
-        job = FactoryBot.build(:task_job, status: status)
-
-        assert_predicate job, :running?, "Expected running? to be true for status '#{status}'"
-      end
-    end
-
-    test 'running? returns false for completed statuses' do
-      ForemanOpenbolt::TaskJob::COMPLETED_STATUSES.each do |status|
-        job = FactoryBot.build(:task_job, status: status)
-
-        assert_not job.running?, "Expected running? to be false for status '#{status}'"
-      end
-    end
   end
 
   context 'duration' do
@@ -57,36 +41,6 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
       job = FactoryBot.build(:task_job, submitted_at: submitted, completed_at: completed)
 
       assert_in_delta 45.0, job.duration, 0.1
-    end
-  end
-
-  context 'target_count' do
-    test 'returns 0 when targets is nil' do
-      job = FactoryBot.build(:task_job)
-      job.targets = nil
-
-      assert_equal 0, job.target_count
-    end
-
-    test 'returns correct count for populated targets' do
-      job = FactoryBot.build(:task_job, targets: ['a.com', 'b.com', 'c.com'])
-
-      assert_equal 3, job.target_count
-    end
-  end
-
-  context 'formatted_targets' do
-    test 'returns empty string when targets is nil' do
-      job = FactoryBot.build(:task_job)
-      job.targets = nil
-
-      assert_equal '', job.formatted_targets
-    end
-
-    test 'returns CSV string for populated targets' do
-      job = FactoryBot.build(:task_job, targets: ['host1.com', 'host2.com'])
-
-      assert_equal 'host1.com, host2.com', job.formatted_targets
     end
   end
 
@@ -135,47 +89,12 @@ class TaskJobTest < ForemanOpenbolt::PluginTestCase
   end
 
   context 'scopes' do
-    setup do
-      @proxy = FactoryBot.create(:smart_proxy)
-      @pending_job = FactoryBot.create(:task_job, smart_proxy: @proxy, status: 'pending')
-      @running_job = FactoryBot.create(:task_job, smart_proxy: @proxy, status: 'running')
-      @success_job = FactoryBot.create(:task_job, :success, smart_proxy: @proxy)
-      @failure_job = FactoryBot.create(:task_job, :failure, smart_proxy: @proxy)
-    end
-
-    test 'running scope returns pending and running jobs' do
-      results = ForemanOpenbolt::TaskJob.running
-
-      assert_includes results, @pending_job
-      assert_includes results, @running_job
-      assert_not_includes results, @success_job
-      assert_not_includes results, @failure_job
-    end
-
-    test 'completed scope returns completed jobs' do
-      results = ForemanOpenbolt::TaskJob.completed
-
-      assert_includes results, @success_job
-      assert_includes results, @failure_job
-      assert_not_includes results, @pending_job
-      assert_not_includes results, @running_job
-    end
-
     test 'recent scope orders by submitted_at' do
+      4.times { FactoryBot.create(:task_job) }
       results = ForemanOpenbolt::TaskJob.recent
       submitted_times = results.map(&:submitted_at)
 
       assert_equal submitted_times, submitted_times.sort.reverse
-    end
-
-    test 'for_proxy scope filters by smart proxy' do
-      other_proxy = FactoryBot.create(:smart_proxy)
-      other_job = FactoryBot.create(:task_job, smart_proxy: other_proxy)
-
-      results = ForemanOpenbolt::TaskJob.for_proxy(@proxy)
-
-      assert_includes results, @pending_job
-      assert_not_includes results, other_job
     end
   end
 

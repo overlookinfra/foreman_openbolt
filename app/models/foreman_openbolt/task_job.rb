@@ -20,10 +20,7 @@ module ForemanOpenbolt
     validates :targets, presence: true
 
     # Scopes
-    scope :running, -> { where(status: RUNNING_STATUSES) }
-    scope :completed, -> { where(status: COMPLETED_STATUSES) }
     scope :recent, -> { order(submitted_at: :desc) }
-    scope :for_proxy, ->(proxy) { where(smart_proxy: proxy) }
 
     # Callbacks
     before_update :set_completed_at, if: :status_changed_to_completed?
@@ -52,10 +49,6 @@ module ForemanOpenbolt
       status.in?(COMPLETED_STATUSES)
     end
 
-    def running?
-      status.in?(RUNNING_STATUSES)
-    end
-
     def duration
       return nil unless submitted_at && completed_at
       completed_at - submitted_at
@@ -77,14 +70,6 @@ module ForemanOpenbolt
         self.log = proxy_result['log'] if proxy_result.key?('log')
         save!
       end
-    end
-
-    def target_count
-      targets&.size || 0
-    end
-
-    def formatted_targets
-      targets&.join(', ') || ''
     end
 
     def set_completed_at
