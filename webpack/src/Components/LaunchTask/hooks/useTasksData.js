@@ -25,9 +25,7 @@ export const useTasksData = () => {
           ? ROUTES.API.RELOAD_TASKS
           : ROUTES.API.FETCH_TASKS;
         const method = forceReload ? 'post' : 'get';
-        const { data } = await API[method](
-          `${endpoint}?smart_proxy_id=${proxyId}`
-        );
+        const { data } = await API[method](endpoint(proxyId));
 
         setTaskMetadata(data || {});
 

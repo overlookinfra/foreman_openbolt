@@ -221,6 +221,27 @@ module Api
         end
       end
 
+      context 'browser session' do
+        # The execution page requests the status every few seconds, so a user who watches a running job stays logged in.
+        test 'job_status renews the session' do
+          job = FactoryBot.create(:task_job, :running, smart_proxy: @proxy)
+          expires_at = 1.minute.from_now.to_i
+
+          get :job_status, params: { job_id: job.job_id }, session: @session.merge(expires_at: expires_at)
+
+          assert_response :success
+          assert_operator session[:expires_at], :>, expires_at
+        end
+
+        test 'job_status refuses an expired session' do
+          job = FactoryBot.create(:task_job, :running, smart_proxy: @proxy)
+
+          get :job_status, params: { job_id: job.job_id }, session: @session.merge(expires_at: Time.utc(2000, 1, 1).to_i)
+
+          assert_response :unauthorized
+        end
+      end
+
       context 'authorization' do
         test 'forbids unprivileged users from listing jobs' do
           reset_api_credentials
