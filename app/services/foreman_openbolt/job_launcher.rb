@@ -88,7 +88,8 @@ module ForemanOpenbolt
       Foreman::Logging.exception(
         "OpenBolt job #{job_id} launched on proxy #{@smart_proxy.name} " \
         "but the Foreman TaskJob row could not be created",
-        e
+        e,
+        level: :error
       )
       raise PartialLaunchError,
         "Task launched on the proxy (job #{job_id}) but Foreman could not " \
@@ -103,7 +104,8 @@ module ForemanOpenbolt
       Foreman::Logging.exception(
         "OpenBolt job #{task_job.job_id} launched on proxy #{@smart_proxy.name} " \
         "but PollTaskStatus could not be scheduled",
-        e
+        e,
+        level: :error
       )
       # Capture before update! flips the in-memory status.
       previous_status = task_job.status
@@ -113,7 +115,8 @@ module ForemanOpenbolt
         Foreman::Logging.exception(
           "Could not mark TaskJob #{task_job.job_id} as exception after polling-" \
           "schedule failure. Row will remain in '#{previous_status}' state.",
-          update_error
+          update_error,
+          level: :error
         )
       end
       raise PartialLaunchError,

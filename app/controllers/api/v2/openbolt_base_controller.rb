@@ -22,12 +22,12 @@ module Api
       end
 
       rescue_from ForemanOpenbolt::JobLauncher::PartialLaunchError do |error|
-        Foreman::Logging.exception("OpenBolt API partial launch failure: #{error.message}", error)
+        Foreman::Logging.exception("OpenBolt API partial launch failure: #{error.message}", error, level: :error)
         render_json_error(error.message, :internal_server_error)
       end
 
       rescue_from ProxyAPI::ProxyException do |error|
-        Foreman::Logging.exception('OpenBolt API proxy call failed', error)
+        Foreman::Logging.exception('OpenBolt API proxy call failed', error, level: :error)
         render_json_error("Smart Proxy error: #{error.message}", :bad_gateway)
       end
 
@@ -53,7 +53,7 @@ module Api
         return unless @smart_proxy
         @openbolt_api = ProxyAPI::Openbolt.new(url: @smart_proxy.url)
       rescue StandardError => e
-        Foreman::Logging.exception("load_openbolt_api for proxy #{@smart_proxy.name}", e)
+        Foreman::Logging.exception("load_openbolt_api for proxy #{@smart_proxy.name}", e, level: :error)
         render_json_error('Failed to connect to Smart Proxy', :bad_gateway)
       end
 

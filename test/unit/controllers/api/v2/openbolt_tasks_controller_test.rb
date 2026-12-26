@@ -53,6 +53,34 @@ module Api
           assert_match(/Failed to connect to Smart Proxy/,
             JSON.parse(response.body)['error']['message'])
         end
+
+        test 'logs an error when the client for the smart proxy cannot be built' do
+          ::ProxyAPI::Openbolt.expects(:new).raises(StandardError, 'ssl setup failed')
+
+          Foreman::Logging.stubs(:exception)
+          Foreman::Logging.expects(:exception)
+                          .with(regexp_matches(/load_openbolt_api for proxy/), anything, has_entry(level: :error))
+                          .at_least_once
+
+          get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
+          assert_response :bad_gateway
+        end
+
+        test 'logs an error when a request to the smart proxy fails' do
+          stub_request(:get, "#{@proxy.url}/openbolt/tasks")
+            .to_return(status: 200, body: 'not valid json',
+              headers: { 'Content-Type' => 'application/json' })
+
+          Foreman::Logging.stubs(:exception)
+          Foreman::Logging.expects(:exception)
+                          .with('OpenBolt API proxy call failed', anything, has_entry(level: :error))
+                          .at_least_once
+
+          get :tasks, params: { smart_proxy_id: @proxy.id }, session: @session
+
+          assert_response :bad_gateway
+        end
       end
 
       context 'reload_tasks' do
@@ -308,6 +336,23 @@ module Api
           assert_equal 'exception', job.status
         end
 
+        test 'logs an error when a launch ends half done' do
+          ForemanTasks.stubs(:async_task).raises(StandardError, 'Dynflow executor unavailable')
+
+          Foreman::Logging.stubs(:exception)
+          Foreman::Logging.expects(:exception)
+                          .with(regexp_matches(/OpenBolt API partial launch failure/), anything, has_entry(level: :error))
+                          .at_least_once
+
+          post :launch_task, params: {
+            smart_proxy_id: @proxy.id,
+            task_name: 'mymod::install',
+            targets: 'host1.example.com',
+          }, session: @session
+
+          assert_response :internal_server_error
+        end
+
         test 'logs the persisted status when the exception flip itself fails' do
           ForemanTasks.stubs(:async_task).raises(StandardError, 'Dynflow executor unavailable')
           ForemanOpenbolt::TaskJob.any_instance.stubs(:update!).raises(
@@ -316,7 +361,7 @@ module Api
 
           Foreman::Logging.stubs(:exception)
           Foreman::Logging.expects(:exception)
-                          .with(regexp_matches(/Row will remain in 'pending' state/), anything)
+                          .with(regexp_matches(/Row will remain in 'pending' state/), anything, has_entry(level: :error))
                           .at_least_once
 
           post :launch_task, params: {
