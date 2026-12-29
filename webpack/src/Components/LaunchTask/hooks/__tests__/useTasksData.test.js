@@ -39,10 +39,7 @@ describe('useTasksData', () => {
     });
 
     expect(API.get).toHaveBeenCalledWith(
-      expect.stringContaining('fetch_tasks')
-    );
-    expect(API.get).toHaveBeenCalledWith(
-      expect.stringContaining('smart_proxy_id=42')
+      '/api/v2/openbolt/smart_proxies/42/tasks'
     );
     expect(result.current.taskMetadata).toEqual(tasks);
     expect(result.current.isLoadingTasks).toBe(false);
@@ -58,7 +55,7 @@ describe('useTasksData', () => {
     });
 
     expect(API.post).toHaveBeenCalledWith(
-      expect.stringContaining('reload_tasks')
+      '/api/v2/openbolt/smart_proxies/42/tasks/reload'
     );
     expect(API.get).not.toHaveBeenCalled();
   });

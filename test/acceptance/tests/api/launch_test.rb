@@ -49,7 +49,7 @@ class ApiLaunchTest < ApiAcceptanceTestCase
 
   def test_launch_returns_400_when_task_does_not_exist_on_proxy
     # The proxy responds with {error: ...} for an unknown task.
-    # ForemanOpenbolt::Tasks#dispatch_task re-raises that as a
+    # ForemanOpenbolt::JobLauncher#launch re-raises that as a
     # LaunchError, which the API controller renders as 400.
     resp = @api.post('/api/v2/openbolt/launch/task',
       smart_proxy_id: smart_proxy_id,

@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'foreman/logging'
-
 module ForemanOpenbolt
   class TaskJob < ApplicationRecord
     self.table_name = 'openbolt_task_jobs'
@@ -22,14 +20,10 @@ module ForemanOpenbolt
     validates :targets, presence: true
 
     # Scopes
-    scope :running, -> { where(status: RUNNING_STATUSES) }
-    scope :completed, -> { where(status: COMPLETED_STATUSES) }
     scope :recent, -> { order(submitted_at: :desc) }
-    scope :for_proxy, ->(proxy) { where(smart_proxy: proxy) }
 
     # Callbacks
     before_update :set_completed_at, if: :status_changed_to_completed?
-    after_update :cleanup_proxy_artifacts, if: :saved_result_and_log?
 
     # Class methods
     def self.create_from_execution!(proxy:, task_name:, task_description:, targets:, host_groups:, job_id:, parameters: {}, options: {})
@@ -55,10 +49,6 @@ module ForemanOpenbolt
       status.in?(COMPLETED_STATUSES)
     end
 
-    def running?
-      status.in?(RUNNING_STATUSES)
-    end
-
     def duration
       return nil unless submitted_at && completed_at
       completed_at - submitted_at
@@ -82,36 +72,12 @@ module ForemanOpenbolt
       end
     end
 
-    def target_count
-      targets&.size || 0
-    end
-
-    def formatted_targets
-      targets&.join(', ') || ''
-    end
-
     def set_completed_at
       self.completed_at ||= Time.current if completed?
     end
 
     def status_changed_to_completed?
       status_changed? && completed?
-    end
-
-    def saved_result_and_log?
-      saved_change_to_result? || saved_change_to_log?
-    end
-
-    # Schedule cleanup of proxy artifacts if we have successfully saved the results
-    def cleanup_proxy_artifacts
-      return unless completed?
-
-      ForemanTasks.async_task(::Actions::ForemanOpenbolt::CleanupProxyArtifacts,
-        smart_proxy_id,
-        job_id)
-      Rails.logger.debug { "Scheduled cleanup for job #{job_id} on proxy #{smart_proxy_id}" }
-    rescue StandardError => e
-      Foreman::Logging.exception("Failed to schedule cleanup for job #{job_id}", e)
     end
   end
 end

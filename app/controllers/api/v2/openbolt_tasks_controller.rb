@@ -1,13 +1,10 @@
 # frozen_string_literal: true
 
-require 'foreman/logging'
-require 'proxy_api/openbolt'
-
 module Api
   module V2
-    class OpenboltTasksController < Api::V2::BaseController
-      include Api::Version2
-      include ForemanOpenbolt::Tasks
+    class OpenboltTasksController < Api::V2::OpenboltBaseController
+      before_action :load_smart_proxy, only: [:tasks, :reload_tasks, :task_options, :launch_task]
+      before_action :load_openbolt_api, only: [:tasks, :reload_tasks, :task_options, :launch_task]
 
       resource_description do
         resource_id 'openbolt_tasks'
@@ -29,7 +26,7 @@ module Api
       returns :task_map, code: 200, additional_properties: true,
         desc: N_('Hash keyed by task name. task_name below is a placeholder, and the actual keys are the task names.')
       def tasks
-        super
+        render json: @openbolt_api.tasks
       end
 
       api :POST, '/smart_proxies/:smart_proxy_id/tasks/reload', N_("Reload the smart proxy's Bolt task cache")
@@ -37,7 +34,7 @@ module Api
       returns :task_map, code: 200, additional_properties: true,
         desc: N_('The refreshed task list, in the same shape as the tasks endpoint response')
       def reload_tasks
-        super
+        render json: @openbolt_api.reload_tasks
       end
 
       api :GET, '/smart_proxies/:smart_proxy_id/tasks/options',
@@ -58,7 +55,7 @@ module Api
         end
       end
       def task_options
-        super
+        render json: ForemanOpenbolt::OptionDefaults.add_to(@openbolt_api.openbolt_options)
       end
 
       api :POST, '/launch/task', N_('Launch a Bolt task on a smart proxy')
@@ -78,7 +75,16 @@ module Api
         property :kind, %w[task], desc: N_("Currently always 'task', and will include 'plan' at a later date.")
       end
       def launch_task
-        super
+        job_id = ForemanOpenbolt::JobLauncher.new(
+          smart_proxy: @smart_proxy,
+          openbolt_api: @openbolt_api,
+          task_name: params[:task_name],
+          targets: params[:targets],
+          host_groups: params[:host_groups] || '',
+          parameters: params[:parameters] || {},
+          options: params[:options] || {}
+        ).launch
+        render json: { job_id: job_id, kind: 'task' }, status: :created
       end
     end
   end

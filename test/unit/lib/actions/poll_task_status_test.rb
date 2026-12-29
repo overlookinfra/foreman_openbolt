@@ -255,4 +255,67 @@ class PollTaskStatusTest < ForemanOpenbolt::PluginTestCase
       assert_equal 5, run.input[:retry_count]
     end
   end
+
+  context 'cleanup of the proxy artifacts' do
+    setup do
+      @proxy = FactoryBot.create(:smart_proxy)
+      @job = FactoryBot.create(:task_job, :running, smart_proxy: @proxy)
+      stub_request(:get, "#{@proxy.url}/openbolt/job/#{@job.job_id}/status")
+        .to_return(status: 200, body: { 'status' => 'success' }.to_json,
+          headers: { 'Content-Type' => 'application/json' })
+    end
+
+    def poll_with_result(result_body)
+      stub_request(:get, "#{@proxy.url}/openbolt/job/#{@job.job_id}/result")
+        .to_return(status: 200, body: result_body.to_json,
+          headers: { 'Content-Type' => 'application/json' })
+
+      action = create_and_plan_action(Actions::ForemanOpenbolt::PollTaskStatus, @job.job_id, @proxy.id)
+      run_action(action)
+    end
+
+    test 'schedules the cleanup when a result is stored' do
+      ForemanTasks.expects(:async_task).with(
+        ::Actions::ForemanOpenbolt::CleanupProxyArtifacts,
+        @proxy.id,
+        @job.job_id
+      )
+
+      poll_with_result({ 'status' => 'success', 'value' => { 'items' => [] } })
+    end
+
+    test 'schedules the cleanup when a log is stored without a result value' do
+      ForemanTasks.expects(:async_task).with(
+        ::Actions::ForemanOpenbolt::CleanupProxyArtifacts,
+        @proxy.id,
+        @job.job_id
+      )
+
+      poll_with_result({ 'status' => 'success', 'value' => nil, 'log' => 'task finished' })
+    end
+
+    # Without a status in the result, the job is still running after the save.
+    test 'does not schedule the cleanup when the result has no status' do
+      ForemanTasks.expects(:async_task).never
+
+      poll_with_result({ 'value' => { 'items' => [] }, 'log' => 'task finished' })
+    end
+
+    test 'finishes without another poll when the cleanup cannot be scheduled' do
+      ForemanTasks.expects(:async_task).raises(StandardError, 'Dynflow unavailable')
+
+      run = poll_with_result({ 'status' => 'success', 'value' => { 'items' => [] } })
+
+      # The run step only ends in success when the action didn't suspend for another poll.
+      assert_equal :success, run.state
+    end
+
+    test 'logs an error when the cleanup cannot be scheduled' do
+      ForemanTasks.expects(:async_task).raises(StandardError, 'Dynflow unavailable')
+
+      run = poll_with_result({ 'status' => 'success', 'value' => { 'items' => [] } })
+
+      assert(run.output[:log].any? { |line| line.include?('[ERROR] Failed to schedule cleanup') })
+    end
+  end
 end

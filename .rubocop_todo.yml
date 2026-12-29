@@ -21,17 +21,16 @@ Minitest/AssertionInLifecycleHook:
     - 'test/acceptance/tests/ssh_options_test.rb'
     - 'test/acceptance/tests/transport_options_test.rb'
 
-# Offense count: 47
+# Offense count: 37
 Minitest/MultipleAssertions:
   Max: 19
 
-# Offense count: 3
+# Offense count: 2
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Minitest/RefuteFalse:
   Exclude:
     - 'test/acceptance/tests/api/proxy_tasks_test.rb'
     - 'test/unit/controllers/api/v2/openbolt_tasks_controller_test.rb'
-    - 'test/unit/controllers/task_controller_test.rb'
 
 # Offense count: 3
 # This cop supports unsafe autocorrection (--autocorrect-all).

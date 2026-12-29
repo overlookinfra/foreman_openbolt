@@ -40,7 +40,7 @@ const useJobPolling = jobId => {
       while (!cancelled) {
         try {
           const { data: statusData } = await API.get(
-            `${ROUTES.API.JOB_STATUS}?job_id=${jobId}`
+            ROUTES.API.JOB_STATUS(jobId)
           );
 
           if (cancelled) break;
@@ -70,7 +70,7 @@ const useJobPolling = jobId => {
             if (jobStatus === STATUS.INVALID) break;
             try {
               const { data: resultData } = await API.get(
-                `${ROUTES.API.JOB_RESULT}?job_id=${jobId}`
+                ROUTES.API.JOB_RESULT(jobId)
               );
 
               if (!cancelled && resultData) {

@@ -24,13 +24,13 @@ class SettingsTest < AcceptanceTestCase
 
   # The string the UI shows in an encrypted-default field so the user can tell
   # a saved value exists without exposing it to the browser. Kept in sync with
-  # ENCRYPTED_PLACEHOLDER in task_controller.rb and ENCRYPTED_DEFAULT_PLACEHOLDER
+  # ENCRYPTED_PLACEHOLDER in option_defaults.rb and ENCRYPTED_DEFAULT_PLACEHOLDER
   # in webpack/src/Components/common/constants.js.
   ENCRYPTED_DEFAULT_PLACEHOLDER = '[Use saved encrypted default]'
 
   def test_encrypted_setting_shows_placeholder_and_is_overrideable
     # Scope the saved password to this test so it does not leak into other
-    # task launches (merge_encrypted_defaults would inject it into bolt).
+    # task launches (OptionDefaults.merge_encrypted would inject it into bolt).
     update_foreman_setting('openbolt_password', 'acceptance-test-password')
     begin
       visit '/foreman_openbolt/page_launch_task'

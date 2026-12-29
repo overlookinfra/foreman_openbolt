@@ -46,6 +46,14 @@ describe('useJobPolling', () => {
     });
 
     const { result } = hookResult;
+    expect(API.get).toHaveBeenNthCalledWith(
+      1,
+      '/api/v2/openbolt/jobs/job-123/status'
+    );
+    expect(API.get).toHaveBeenNthCalledWith(
+      2,
+      '/api/v2/openbolt/jobs/job-123/result'
+    );
     expect(result.current.status).toBe('success');
     expect(result.current.taskName).toBe('test::task');
     expect(result.current.targets).toEqual(['host1.example.com']);
@@ -55,6 +63,22 @@ describe('useJobPolling', () => {
       log: 'Task completed',
     });
     expect(result.current.isPolling).toBe(false);
+  });
+
+  test('encodes a job ID with a slash in the path of both requests', async () => {
+    API.get
+      .mockResolvedValueOnce({ data: { status: 'success' } })
+      .mockResolvedValueOnce({ data: {} });
+
+    await act(async () => {
+      renderHook(() => useJobPolling('job/1'));
+      await new Promise(resolve => setImmediate(resolve));
+    });
+
+    expect(API.get.mock.calls).toEqual([
+      ['/api/v2/openbolt/jobs/job%2F1/status'],
+      ['/api/v2/openbolt/jobs/job%2F1/result'],
+    ]);
   });
 
   test('does not fetch result for INVALID status', async () => {

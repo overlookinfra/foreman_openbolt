@@ -43,7 +43,7 @@ describe('useOpenBoltOptions', () => {
     });
 
     expect(API.get).toHaveBeenCalledWith(
-      expect.stringContaining('smart_proxy_id=42')
+      '/api/v2/openbolt/smart_proxies/42/tasks/options'
     );
     expect(result.current.openBoltOptionsMetadata).toEqual(options);
     expect(result.current.openBoltOptions).toEqual({

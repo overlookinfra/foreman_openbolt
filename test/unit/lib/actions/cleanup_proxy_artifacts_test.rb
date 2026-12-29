@@ -50,5 +50,16 @@ class CleanupProxyArtifactsTest < ForemanOpenbolt::PluginTestCase
       action = create_and_plan_action(Actions::ForemanOpenbolt::CleanupProxyArtifacts, proxy.id, 'job-456')
       assert_nothing_raised { run_action(action) }
     end
+
+    test 'logs an error when API call fails' do
+      proxy = FactoryBot.create(:smart_proxy)
+      stub_request(:delete, "#{proxy.url}/openbolt/job/job-456/artifacts")
+        .to_return(status: 500, body: 'Internal Server Error')
+      Foreman::Logging.expects(:exception)
+                      .with(regexp_matches(/Failed to cleanup artifacts for job job-456/), anything, has_entry(level: :error))
+
+      action = create_and_plan_action(Actions::ForemanOpenbolt::CleanupProxyArtifacts, proxy.id, 'job-456')
+      run_action(action)
+    end
   end
 end

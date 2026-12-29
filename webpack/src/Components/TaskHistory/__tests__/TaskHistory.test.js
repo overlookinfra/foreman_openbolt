@@ -100,9 +100,8 @@ describe('TaskHistory', () => {
     render(<TaskHistory />, { wrapper });
 
     await waitFor(() => {
-      expect(API.get).toHaveBeenCalledWith(expect.stringContaining('page=1'));
       expect(API.get).toHaveBeenCalledWith(
-        expect.stringContaining('per_page=20')
+        '/api/v2/openbolt/jobs?page=1&per_page=20'
       );
     });
   });

@@ -33,12 +33,18 @@ export const ROUTES = {
     TASK_EXECUTION: '/foreman_openbolt/page_task_execution',
   },
   API: {
-    RELOAD_TASKS: '/foreman_openbolt/reload_tasks',
-    FETCH_TASKS: '/foreman_openbolt/fetch_tasks',
-    FETCH_OPENBOLT_OPTIONS: '/foreman_openbolt/fetch_openbolt_options',
-    LAUNCH_TASK: '/foreman_openbolt/launch_task',
-    JOB_STATUS: '/foreman_openbolt/job_status',
-    JOB_RESULT: '/foreman_openbolt/job_result',
-    TASK_HISTORY: '/foreman_openbolt/fetch_task_history',
+    RELOAD_TASKS: proxyId =>
+      `/api/v2/openbolt/smart_proxies/${proxyId}/tasks/reload`,
+    FETCH_TASKS: proxyId => `/api/v2/openbolt/smart_proxies/${proxyId}/tasks`,
+    FETCH_OPENBOLT_OPTIONS: proxyId =>
+      `/api/v2/openbolt/smart_proxies/${proxyId}/tasks/options`,
+    LAUNCH_TASK: '/api/v2/openbolt/launch/task',
+    // The job ID comes from the address of the page, so it can contain
+    // characters that would change the path.
+    JOB_STATUS: jobId =>
+      `/api/v2/openbolt/jobs/${encodeURIComponent(jobId)}/status`,
+    JOB_RESULT: jobId =>
+      `/api/v2/openbolt/jobs/${encodeURIComponent(jobId)}/result`,
+    TASK_HISTORY: '/api/v2/openbolt/jobs',
   },
 };
